@@ -3,7 +3,6 @@
 import cv2  # importing the LPR cv2
 import warnings  # imports the LPR to control and disable warnings appearing
 # importing of exclusive modules, files writen specifically for this program
-from definition import SPACE  # imports the exclusive LPR for the bool values
 from ..definition import Colors  # imports the exclusive LPR to define colors
 
 def get_scale_percent(scale_percent: float, org_width: int) -> float:  # the function takes 2 arguments
@@ -26,31 +25,32 @@ def get_scale_percent(scale_percent: float, org_width: int) -> float:  # the fun
 
 def create_image_window(img_original_scene: list, photo_name: str, save=True, path="") -> None:
     # this method shows the windows
-    exit_program_delay_sec = 5  # defines a variable for the delay time after the program is done in seconds
 
-    start_cut = photo_name.find("/")  # defines the starting point to cut from it
-    end_cut = photo_name.find(".")  # defines the ending point to cut to
-    photo_number = photo_name[start_cut + 1:end_cut]  # the number of the image
+    exit_program_delay_sec = 4  # defines a variable for the delay time after the program is done in seconds
 
     if save:  # if the bool value is 'True':
+        start_cut = photo_name.find("/")  # defines the starting point to cut from it
+        end_cut = photo_name.find(".")  # defines the ending point to cut to
+
+        photo_number = photo_name[start_cut + 1:end_cut]  # the number of the image
         original_image_file = path  # defines the path to the image
 
         cv2.imwrite(original_image_file.replace("-", photo_number), img_original_scene)  # saves the processed_image
     # end in
 
     cv2.destroyWindow("Image Original Scene")  # destroys the unscaled window
+
     # resizes the window to fit in the screen
     orig_height = img_original_scene.shape[1]  # defines the original dimension
     orig_width = img_original_scene.shape[0]  # defines the original dimension
 
-    scale_percent = 0  # defines the default variable for the scale change
-
-    width = int(orig_height * get_scale_percent(scale_percent, orig_width) / 40)  # resizes by the scale of y
-    height = int(orig_width * get_scale_percent(scale_percent, orig_width) / 40)  # resizes by the scale of x
+    width = int(orig_height * get_scale_percent(0, orig_width) / 40)  # resizes by the scale of y
+    height = int(orig_width * get_scale_percent(0, orig_width) / 40)  # resizes by the scale of x
 
     dim = (width, height)  # defines the tuple for the dimensions
 
     resized = cv2.resize(img_original_scene, dim, interpolation=cv2.INTER_AREA)  # does the resizing
+
     cv2.imshow("Resized image", resized)  # shows the window
     cv2.moveWindow("Resized image", 650, 75)  # opens the window in this point on screen
     cv2.waitKey(exit_program_delay_sec * 1000)  # hold windows open for 3 seconds and then ends the program
