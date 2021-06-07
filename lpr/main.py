@@ -9,7 +9,7 @@ import numpy as np  # imports the data module
 # imports the program modules
 from . import interface  # imports the class to show the results
 from .chars import detect_chars_in_plates, load_train_knn # imports the exclusive LPR DetectChars
-from .plates import detect_plates_in_scene  # imports the exclusive LPR DetectPlates
+from .plates import detect_plates_in_scene, PossiblePlate  # imports the exclusive LPR DetectPlates
 
 initialized = False  # defines the default value of the classification model initialization
 
@@ -41,7 +41,12 @@ def read_lp_from_image(image: np.ndarray, sort=True) -> list:
     # sorts the list
     possible_plates_lst.sort(key=lambda plate: len(plate.str_chars), reverse=True)
     # takes the best result of the results list and defines it by name
-    plate_obj = possible_plates_lst[0]
+
+    if len(possible_plates_lst) == 0:  # if no plates were detected:
+        possible_plates_lst = [PossiblePlate()]  # returns a list with the empty plate
+    # end if
+
+    plate_obj = possible_plates_lst[0]  # define the plate
 
     if sort:  # if the value is to sort the list:
         return [plate.str_chars for plate in possible_plates_lst]  # returns the plate object
