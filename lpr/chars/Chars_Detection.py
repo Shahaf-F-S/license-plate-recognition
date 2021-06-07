@@ -22,7 +22,7 @@ def load_train_knn(flattened_imgs_file: str, classifications_file: str) -> bool:
     k_nearest.setDefaultK(1)  # set default K to 1
     k_nearest.train(npa_flattened_images, cv2.ml.ROW_SAMPLE, npa_classifications)  # train KNN object
 
-    return True  # if we got here training was successful so return true
+    return k_nearest  # if we got here training was successful so return true
 # end load_knn_data_and_train_knn
 
 def detect_chars_in_plates(possible_plates_lst: list) -> list:  # the function takes the possible plates list
