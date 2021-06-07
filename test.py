@@ -35,7 +35,7 @@ def main() -> None:  # this function takes no arguments
         print(license_plate)  # prints the license plate
 
         # calls the function to show the results
-        visualize_results(image=image, plate=plate, license_plate=license_plate)
+        visualize_results(image=image, plate=plate, license_plate=license_plate, delay_interval=3)
     # end for
 # end main
 

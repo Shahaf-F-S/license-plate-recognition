@@ -23,10 +23,10 @@ def get_scale_percent(scale_percent: float, org_width: int) -> float:  # the fun
     return scale_percent  # returns the value of the scale
 # end get_scale_percent
 
-def create_image_window(img_original_scene: list, photo_name: str, save=True, path="") -> None:
+def create_image_window(img_original_scene: list, photo_name: str, delay_interval: int, save=True, path="") -> None:
     # this method shows the windows
 
-    exit_program_delay_sec = 4  # defines a variable for the delay time after the program is done in seconds
+    exit_program_delay_sec = delay_interval  # defines a variable for the delay time after the program is done in seconds
 
     if save:  # if the bool value is 'True':
         start_cut = photo_name.find("/")  # defines the starting point to cut from it

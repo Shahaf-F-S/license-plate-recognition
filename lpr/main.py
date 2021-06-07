@@ -20,11 +20,11 @@ def main(image, flattened_imgs_file: str, classifications_file: str) -> list:
     return possible_plates_lst  # returns the plate object
 # end get_license_plate
 
-def show(image, plate, license_plate: str) -> None:  # this function takes the parameters
+def show(image, plate, license_plate: str, delay_interval=5) -> None:  # this function takes the parameters
     # this function run the results visualization
     interface.write_license_plate_result_on_image(image, plate)  # calls the function
     # operate the function to center the chars on the image window
     interface.write_license_plate_chars_on_image(image, plate, license_plate)
     # calls the method show the window of the image
-    interface.create_image_window(image, "", save=False)
+    interface.create_image_window(image, "", save=False, delay_interval=delay_interval)
 # end show
