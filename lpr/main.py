@@ -13,7 +13,7 @@ from .plates import detect_plates_in_scene  # imports the exclusive LPR DetectPl
 
 initialized = False  # defines the default value of the classification model initialization
 
-def initialize_lpr_model(flattened_imgs_file: str, classifications_file: str) -> cv2.ml.KNearest_create:
+def initialize_lpr_model(flattened_imgs_file=None, classifications_file=None) -> cv2.ml.KNearest_create:
     # this function creates the classification model
 
     global initialized  # sets the value to global
@@ -69,7 +69,8 @@ def visualize_results(image: np.ndarray, plate, license_plate: str, delay_interv
     # this function run the results visualization
     return threading.Thread(
         target=lambda: none_thread_visualization(
-            image=image, plate=plate, license_plate=license_plate, delay_interval=delay_interval, file=file, save=save
+            image=image, plate=plate, license_plate=license_plate,
+            delay_interval=delay_interval, file=file, save=save
         )
     ).start()
 # end visualize_results
@@ -96,10 +97,4 @@ def visualized_lpr_from_file(image_file: str, delay_interval=5, file="", save=Fa
     )
 # end visualized_lpr_from_file
 
-location = os.getcwd()  # gets the program location
-
-# runs the test of the program
-model = initialize_lpr_model(
-    flattened_imgs_file=f"{location}/lpr/dataset/flattened_images.txt",
-    classifications_file=f"{location}/lpr/dataset/classifications.txt"
-)
+model = initialize_lpr_model()  # runs the test of the program

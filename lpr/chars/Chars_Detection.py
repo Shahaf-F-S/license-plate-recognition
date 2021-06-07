@@ -1,5 +1,6 @@
 # Chars_Detection.py
 
+import os  # imports the system module
 import cv2  # importing the cv module
 import numpy as np  # importing the LPR numpy and uses its function by the name 'np'
 import math  # importing the LPR math
@@ -10,8 +11,22 @@ from ..definition import AreasDimensions, Colors  # imports the module for the d
 
 k_nearest = cv2.ml.KNearest_create()  # define a variable for a function from the cv2 LPR
 
-def load_train_knn(flattened_imgs_file: str, classifications_file: str) -> bool:  # the function takes no arguments
+def load_train_knn(flattened_imgs_file=None, classifications_file=None) -> bool:  # take the files
     # this function operates the loading of the training of the model with the data
+
+    dir_path = os.path.dirname(os.path.abspath(__file__))  # gets the full path to the directory
+    # gets the directory name
+    dir_name = dir_path.split("\\")[-1]
+
+    location = dir_path.replace(dir_name, '')  # gets the program location
+
+    if flattened_imgs_file is None or not os.path.exists(flattened_imgs_file):  # if the file path was not given:
+        flattened_imgs_file = f"{location}\\dataset\\flattened_images.txt"  # redefines the path
+    # end if
+
+    if classifications_file is None or not os.path.exists(classifications_file):  # if the file path was not given:
+        classifications_file = f"{location}\\dataset\\classifications.txt"  # redefines the path
+    # end if
 
     npa_classifications = Preprocess.load_file(file=classifications_file)  # checks the classification
     npa_flattened_images = Preprocess.load_file(file=flattened_imgs_file)  # checks the flattened images
