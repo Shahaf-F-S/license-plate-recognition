@@ -1,30 +1,35 @@
 # test.py
 
-from lpr import visualize_results, read_lp_from_image, read_image_file  # imports the function to get the license plate
+from lpr import license_plate_recognition, LPR  # imports the function to get the license plate
 
-def main(image_file, show=False) -> None:  # this function takes no arguments
+mode = "object"  # defines the type of usage in the module
+
+def main(image_file=None, image=None, show=True, delay_interval=5, file="", save=False) -> None:
     # this function runs the license plate recognition
 
-    image = read_image_file(img_file=image_file)  # gets the read data of the image
+    if mode == "functional":  # fir the specific type of usage:
+        return license_plate_recognition(
+            image_file=image_file, image=image, show=show, file=file,
+            delay_interval=delay_interval, save=save
+        )
 
-    # runs the test of the program
-    license_plates_lst = read_lp_from_image(image=image, sort=False)
-    # defines the plate object form the possible license plates list
-    plate = license_plates_lst[0]
-    # defines the license plate from the best plate in the possible license plates list
-    license_plate = plate.str_chars
+    elif mode == "object":  # fir the specific type of usage:
+        lpr_record = LPR(image_file=image_file, delay_interval=delay_interval, file=file)  # creates the lpr object
 
-    print(license_plate)  # prints the license plate
+        lpr_record.read_lp_from_image()  # calls the method to read the license plate
+        lpr_record.save_visualize_results()  # calls the method to show the results
 
-    if show:  # if the value is to show the results:
-        # calls the function to show the results
-        visualize_results(image, plate, license_plate, delay_interval=0)
+        return lpr_record.license_plate  # returns the license plate
     # end if
-
-    return license_plate  # returns the plate
 # end main
 
 if __name__ == "__main__":  # if the file is executed:
     # runs the section when the file is executed
-    main(image_file="license_plate_images/1.png", show=True)  # calls the function th operate the script
+
+    # calls the function th operate the script
+    license_plate = main(
+        image_file="license_plate_images/1.png", delay_interval=3, file="1.png", save=False
+    )
+
+    print(license_plate)  # prints the license plate
 # end if

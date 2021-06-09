@@ -20,7 +20,9 @@ def initialize_lpr_model(flattened_imgs_file=None, classifications_file=None) ->
 
     if not initialized:  # if the model was not initialized:
         # calls the method to train the classification model
-        model = load_train_knn(flattened_imgs_file=flattened_imgs_file, classifications_file=classifications_file)
+        model = load_train_knn(
+            flattened_imgs_file=flattened_imgs_file, classifications_file=classifications_file
+        )
 
         initialized = True  # redefines the value to initialize the model
     # end if
@@ -32,6 +34,13 @@ def read_image_file(img_file: str) -> np.ndarray:
     # this function reads the image data and returns an array of the data
     return cv2.imread(img_file)  # returns the data
 # end read_image_file
+
+def configure_image_file_data(img_file: str, image: np.ndarray) -> np.ndarray:
+    # this function reads the image data and returns an array of the data
+    if isinstance(img_file, str) and not isinstance(image, np.ndarray) and os.path.exists(img_file):
+        return read_image_file(img_file=img_file)  # reads the image data from the file
+    # end if
+# end configure_image_file_data
 
 def read_lp_from_image(image: np.ndarray, sort=True) -> list:
     # this function is the main function of the license plate recognition module
@@ -61,21 +70,31 @@ def read_lp_from_file(image_file: str, sort=True) -> list:
     return read_lp_from_image(read_image_file(image_file), sort=sort)  # returns the plate object
 # end read_lp_from_file
 
-def none_thread_visualization(image: np.ndarray, plate, license_plate: str, delay_interval: int, file: str, save: bool) -> None:
+def process_visualized_results(image: np.ndarray, plate, license_plate: str) -> np.ndarray:
     # this function run the results visualization
-    interface.write_license_plate_result_on_image(image, plate)  # calls the function
+    image = interface.write_license_plate_result_on_image(image, plate)  # calls the function
     # operate the function to center the chars on the image window
-    interface.write_license_plate_chars_on_image(image, plate, license_plate)
+    return interface.write_license_plate_chars_on_image(image, plate, license_plate)
+# end process_visualized_results
+
+def none_thread_visualization(image: np.ndarray, plate, license_plate: str, delay_interval: int, file: str, save: bool) -> None:
     # calls the method show the window of the image
-    interface.create_image_window(image, file, save=save, delay_interval=delay_interval)
+
+    # reshapes the image
+    image = process_visualized_results(image=image, plate=plate, license_plate=license_plate)
+
+    # operate the function to center the chars on the image window
+    interface.create_image_window(image, path=file, save=save, delay_interval=delay_interval)
+
+    return image  # returns the image
 # end none_thread_visualization
 
 def visualize_results(image: np.ndarray, plate, license_plate: str, delay_interval=5, file="", save=False) -> None:
     # this function run the results visualization
     return threading.Thread(
         target=lambda: none_thread_visualization(
-            image=image, plate=plate, license_plate=license_plate,
-            delay_interval=delay_interval, file=file, save=save
+            image=image, delay_interval=delay_interval, license_plate=license_plate,
+            plate=plate, file=file, save=save
         )
     ).start()
 # end visualize_results
@@ -89,7 +108,8 @@ def visualized_lpr_from_image(image: np.ndarray, delay_interval=5, file="", save
 
     # calls the function to show the results
     visualize_results(
-        image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval, file=file, save=save
+        image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval,
+        file=file, save=save
     )
 
     return [plate.str_chars for plate in possible_plates_lst]  # returns the plate object
@@ -102,4 +122,109 @@ def visualized_lpr_from_file(image_file: str, delay_interval=5, file="", save=Fa
     )
 # end visualized_lpr_from_file
 
+def license_plate_recognition(image_file=None, image=None, show=True, delay_interval=5, file="", save=False) -> list:
+    # this function runs the program for the image
+
+    image = configure_image_file_data(img_file=image_file, image=image)  # calls the function to get the image data
+
+    if show:  # if the value is to show the visualized results:
+        # returns the license plate string and shows the image
+        return visualized_lpr_from_image(image=image, delay_interval=delay_interval, file=file, save=save)[0]
+
+    else:  # if the value is not to show the visualized results:
+        return read_lp_from_image(image=image)[0]  # returns the license plate string
+    # end if
+# end license_plate_recognition
+
 model = initialize_lpr_model()  # runs the test of the program
+
+class LPR:
+    # this class creates a license plate recognition record object
+
+    # defines the __init__ method of the class
+    def __init__(self, image_file=None, image=None, delay_interval=5, file=None) -> None:
+        # this method creates the object to start the license plate recognition
+
+        self.image_file = image_file  # defines the image origin file
+        self.file = file  # defines the path to save the processed image
+
+        self.delay_interval = delay_interval  # defines the delay time
+
+        self.image = image  # defines the default value of the image
+        self.processed_image = None  # defines the default value of the image
+
+        self.license_plate = None  # defines the default value of the license plate
+
+        self.plate = None  # defines the default value of the plate
+
+        self.image = self.read_image_file()  # calls the method to get the image data
+
+        self.model = model  # defines the model
+    # end __init__
+
+    # defines a method to read the image data
+    def read_image_file(self) -> np.ndarray:  # this method takes no arguments
+        # this function reads the image data and returns an array of the data
+        return configure_image_file_data(img_file=self.image_file, image=self.image)
+        # end if
+    # end read_image_file
+
+    def read_lp_from_image(self) -> list:  # this method takes no arguments
+        # this function is the main function of the license plate recognition module
+
+        self.plate = read_lp_from_image(image=self.image, sort=False)[0]  # gets the plate object
+        # defines the license plate by the plate
+        self.license_plate = self.plate.str_chars
+
+        return self.license_plate  # returns the license plate
+    # end read_lp_from_image
+
+    # defines a method to read the license plate from the image file
+    def read_lp_from_file(self, image_file: str) -> list:  # this method takes no arguments
+        # this function is the main function of the license plate recognition module
+
+        self.image_file = image_file  # redefines the image origin
+
+        return self.read_lp_from_image()  # returns the plate object
+    # end read_lp_from_file
+
+    # defines a method to run the results visualization
+    def none_thread_visualization(self, save=False) -> None:  # this method takes no arguments
+        # this function run the results visualization
+
+        # reshapes the image
+        self.processed_image = process_visualized_results(
+            image=self.image, plate=self.plate, license_plate=self.license_plate
+        )
+
+        # operate the function to center the chars on the image window
+        interface.create_image_window(
+            self.processed_image, path=self.file, save=save, delay_interval=self.delay_interval
+        )
+
+        return self.processed_image  # returns the image
+    # end none_thread_visualization
+
+    # defines a method to run the results visualization
+    def visualize_results(self, save=False) -> None:  # this method takes no arguments
+        # this function run the results visualization
+        return threading.Thread(target=lambda: self.none_thread_visualization(save=save)).start()
+    # end visualize_results
+
+    # defines a method to save the results image
+    def save_visualize_results(self, file=None):  # this method takes no arguments
+        # this method saves the processed image
+
+        if file is None and self.file is not None:  # if the file path is valid:
+            file = self.file  # redefines the file
+        # end if
+
+        if self.processed_image is None:  # if the processed image doesn't exist:
+            # processes the image to save the results
+            self.processed_image = process_visualized_results(
+            image=self.image, plate=self.plate, license_plate=self.license_plate
+        )
+
+        return cv2.imwrite(file, self.processed_image)  # saves the image im a file
+    # end save_visualize_results
+# end LPR

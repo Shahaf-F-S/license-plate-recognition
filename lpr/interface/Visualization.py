@@ -23,19 +23,13 @@ def get_scale_percent(scale_percent: float, org_width: int) -> float:  # the fun
     return scale_percent  # returns the value of the scale
 # end get_scale_percent
 
-def create_image_window(img_original_scene: list, photo_name: str, delay_interval: int, save=True, path="") -> None:
+def create_image_window(img_original_scene: list, delay_interval: int, save=True, path="") -> None:
     # this method shows the windows
 
     exit_program_delay_sec = delay_interval  # defines a variable for the delay time after the program is done in seconds
 
     if save:  # if the bool value is 'True':
-        start_cut = photo_name.find("/")  # defines the starting point to cut from it
-        end_cut = photo_name.find(".")  # defines the ending point to cut to
-
-        photo_number = photo_name[start_cut + 1:end_cut]  # the number of the image
-        original_image_file = path  # defines the path to the image
-
-        cv2.imwrite(original_image_file.replace("-", photo_number), img_original_scene)  # saves the processed_image
+        cv2.imwrite(path, img_original_scene)  # saves the processed_image
     # end in
 
     cv2.destroyWindow("Image Original Scene")  # destroys the unscaled window
@@ -64,11 +58,14 @@ def write_license_plate_result_on_image(img_original_scene: list, plate_obj: lis
     color = Colors.SCALAR_GREEN  # defines the color of the text and rectangle of plate
 
     p2f_rect_points = cv2.boxPoints(plate_obj.rr_location_of_plate_in_scene)  # get 4 vertices of rotated rect
+
     # prints a rectangle on the detected plate
     cv2.line(img_original_scene, tuple(p2f_rect_points[0]), tuple(p2f_rect_points[1]), color, 2)
     cv2.line(img_original_scene, tuple(p2f_rect_points[1]), tuple(p2f_rect_points[2]), color, 2)
     cv2.line(img_original_scene, tuple(p2f_rect_points[2]), tuple(p2f_rect_points[3]), color, 2)
     cv2.line(img_original_scene, tuple(p2f_rect_points[3]), tuple(p2f_rect_points[0]), color, 2)
+
+    return img_original_scene  # returns the image object
 # end write_license_plate_result_on_image
 
 def find_center_y_plate_coordinate(int_plate_center_y: int, scene_height: int, plate_height: int) -> None:  # takes 2 arguments
@@ -97,6 +94,7 @@ def write_license_plate_chars_on_image(img_original_scene: list, lic_plate: list
 
     flt_font_scale = float(plate_height) / 30.0  # base font scale on height of plate area
     int_font_thickness = int(round(flt_font_scale * 1.5))  # base font thickness on font scale
+
     # call getTextSize and defines the text data with it
     text_size, base_line = cv2.getTextSize(lic_plate.str_chars, int_font_face, flt_font_scale, int_font_thickness)
     text_size_width, text_size_height = text_size  # unpack text size width and height
@@ -122,4 +120,6 @@ def write_license_plate_chars_on_image(img_original_scene: list, lic_plate: list
         img_original_scene, license_plate_text, (pt_lower_left_text_origin_x, pt_lower_left_text_origin_y),
         int_font_face, flt_font_scale, Colors.SCALAR_GREEN, int_font_thickness
     )
+
+    return img_original_scene  # returns the image object
 # end write_license_plate_chars_on_image
