@@ -108,8 +108,7 @@ def visualized_lpr_from_image(image: np.ndarray, delay_interval=5, file="", save
 
     # calls the function to show the results
     visualize_results(
-        image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval,
-        file=file, save=save
+        image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval, file=file, save=save
     )
 
     return [plate.str_chars for plate in possible_plates_lst]  # returns the plate object
@@ -129,7 +128,9 @@ def license_plate_recognition(image_file=None, image=None, show=True, delay_inte
 
     if show:  # if the value is to show the visualized results:
         # returns the license plate string and shows the image
-        return visualized_lpr_from_image(image=image, delay_interval=delay_interval, file=file, save=save)[0]
+        return visualized_lpr_from_image(
+            image=image, delay_interval=delay_interval, file=file, save=save
+        )[0]
 
     else:  # if the value is not to show the visualized results:
         return read_lp_from_image(image=image)[0]  # returns the license plate string
@@ -157,6 +158,8 @@ class LPR:
 
         self.plate = None  # defines the default value of the plate
 
+        self.possible_plates_lst = []  # defines an empty list for the plates
+
         self.image = self.read_image_file()  # calls the method to get the image data
 
         self.model = model  # defines the model
@@ -172,7 +175,9 @@ class LPR:
     def read_lp_from_image(self) -> list:  # this method takes no arguments
         # this function is the main function of the license plate recognition module
 
-        self.plate = read_lp_from_image(image=self.image, sort=False)[0]  # gets the plate object
+        self.possible_plates_lst = read_lp_from_image(image=self.image, sort=False)  # gets the plate object
+        # defines the plate object by the list of plates
+        self.plate = self.possible_plates_lst[0]
         # defines the license plate by the plate
         self.license_plate = self.plate.str_chars
 
