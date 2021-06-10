@@ -20,7 +20,7 @@ def oop_lpr_test(image_file: str, image: list, show: bool, delay_interval: int, 
     return license_plate  # returns the license plate
 # end oop_lpr_test
 
-def main(mode="object", image_file=None, image=None, show=True, delay_interval=5, file="", save=False) -> str:
+def main(mode="object", image_file=None, image=None, show=True, delay_interval=0, file="", save=False) -> str:
     # this function runs the license plate recognition
 
     # configures the type of test to run
@@ -38,7 +38,7 @@ if __name__ == "__main__":  # if the file is executed:
 
     # calls the function th operate the script
     license_plate = main(
-        image_file="license_plate_images/1.png", delay_interval=0, file="1.png", save=False
+        image_file="license_plate_images/1.png", file="1.png", save=False
     )
 
     print(license_plate)  # prints the license plate
