@@ -39,6 +39,9 @@ def configure_image_file_data(img_file: str, image: np.ndarray) -> np.ndarray:
     # this function reads the image data and returns an array of the data
     if isinstance(img_file, str) and not isinstance(image, np.ndarray) and os.path.exists(img_file):
         return read_image_file(img_file=img_file)  # reads the image data from the file
+
+    else:  # if the value is to returns the image:
+        return image  # returns the image
     # end if
 # end configure_image_file_data
 
@@ -107,9 +110,7 @@ def visualized_lpr_from_image(image: np.ndarray, delay_interval=5, file="", save
     plate_obj = possible_plates_lst[0]
 
     # calls the function to show the results
-    visualize_results(
-        image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval, file=file, save=save
-    )
+    visualize_results(image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval, file=file, save=save)
 
     return [plate.str_chars for plate in possible_plates_lst]  # returns the plate object
 # end visualized_lpr_from_image
@@ -128,9 +129,7 @@ def license_plate_recognition(image_file=None, image=None, show=True, delay_inte
 
     if show:  # if the value is to show the visualized results:
         # returns the license plate string and shows the image
-        return visualized_lpr_from_image(
-            image=image, delay_interval=delay_interval, file=file, save=save
-        )[0]
+        return visualized_lpr_from_image(image=image, delay_interval=delay_interval, file=file, save=save)[0]
 
     else:  # if the value is not to show the visualized results:
         return read_lp_from_image(image=image)[0]  # returns the license plate string
@@ -227,8 +226,9 @@ class LPR:
         if self.processed_image is None:  # if the processed image doesn't exist:
             # processes the image to save the results
             self.processed_image = process_visualized_results(
-            image=self.image, plate=self.plate, license_plate=self.license_plate
-        )
+                image=self.image, plate=self.plate, license_plate=self.license_plate
+            )
+        # end if
 
         return cv2.imwrite(file, self.processed_image)  # saves the image im a file
     # end save_visualize_results
