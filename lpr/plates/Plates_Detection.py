@@ -15,14 +15,13 @@ def detect_plates_in_scene(img_original_scene: np.array) -> None:  # takes the o
 
     height, width, channels_num = img_original_scene.shape  # defines the shape parameters for the image
 
-    img_grayscale_scene = np.zeros((height, width, 1), np.uint8)  # defines the image as a gray scale
     img_thresh_scene = np.zeros((height, width, 1), np.uint8)  # defines the image thresh
     img_contours = np.zeros((height, width, 3), np.uint8)  # defines the image contours
 
     cv2.destroyAllWindows()  # destroys all windows
 
     # preprocess to get grayscale and threshold images
-    img_grayscale_scene, img_thresh_scene = Preprocess.preprocess(img_original_scene)
+    img_thresh_scene = Preprocess.preprocess(img_original_scene)
 
     # find all possible chars in the scene, this function first finds all contours, then only includes contours
     possible_chars_in_scene_lst = find_possible_chars_in_scene(img_thresh_scene)
@@ -124,7 +123,8 @@ def extract_plate(img_original: np.array, matching_chars_lst: list) -> list:  # 
     img_rotated = cv2.warpAffine(img_original, rotation_matrix, (width, height))  # rotate the entire image
     img_cropped = cv2.getRectSubPix(img_rotated, (plate_width, int_plate_height), tuple(pt_plate_center))
 
-    possible_plate.img_plate = img_cropped  # copy the cropped plate image into the applicable member variable of the possible plate
+    # copy the cropped plate image into the applicable member variable of the possible plate
+    possible_plate.img_plate = img_cropped
 
     return possible_plate  # returns the possible plate
 # end extract_plate

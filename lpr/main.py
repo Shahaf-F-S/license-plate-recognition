@@ -72,9 +72,9 @@ def read_lp_from_file(image_file: str, sort=True) -> list:
 
 def process_visualized_results(image: np.ndarray, plate, license_plate: str) -> np.ndarray:
     # this function run the results visualization
-    image = interface.write_license_plate_result_on_image(image, plate)  # calls the function
+    image = interface.write_lp_frame_result_on_image(image, plate)  # calls the function
     # operate the function to center the chars on the image window
-    return interface.write_license_plate_chars_on_image(image, plate, license_plate)
+    return interface.write_lp_chars_on_image(image, plate, license_plate)
 # end process_visualized_results
 
 def none_thread_visualization(image: np.ndarray, plate, license_plate: str, delay_interval: int, file: str, save: bool) -> None:

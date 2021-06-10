@@ -45,7 +45,7 @@ def detect_chars_in_plates(possible_plates_lst: list) -> list:  # the function t
 
     for possible_plate in possible_plates_lst:  # for each possible plate, this is a big for loop that takes up most of the function
         # calls the method to process the scales of the images
-        possible_plate.img_grayscale, possible_plate.img_thresh = Preprocess.preprocess(possible_plate.img_plate)
+        possible_plate.img_thresh = Preprocess.preprocess(possible_plate.img_plate)
 
         # increase size of plate image for easier viewing and char detection
         possible_plate.img_thresh = cv2.resize(possible_plate.img_thresh, (0, 0), fx=1.6, fy=1.6)
@@ -267,7 +267,7 @@ def remove_inner_overlapping_chars(matching_chars_lst: list) -> list:  # the fun
     return matching_chars_inner_removed_lst  # returns the duplicates removed list of matched chars
 # end remove_inner_overlapping_chars
 
-def recognize_chars_in_plate(img_thresh: np.array, matching_chars_lst: list) -> str:
+def recognize_chars_in_plate(img_thresh: np.array, matching_chars_lst: list, color=Colors.GREEN) -> str:
     # this is where we apply the actual char recognition
 
     chars_str = ""  # this will be the return value, the chars in the lic plate
@@ -289,7 +289,7 @@ def recognize_chars_in_plate(img_thresh: np.array, matching_chars_lst: list) -> 
             (current_char.bounding_rect_y + current_char.bounding_rect_height)
         )
 
-        cv2.rectangle(img_thresh_color, pt1, pt2, Colors.SCALAR_GREEN, 2)  # draw green box around the char
+        cv2.rectangle(img_thresh_color, pt1, pt2, color, 2)  # draw green box around the char
 
         # crop char out of threshold image
         img_roi = img_thresh[
