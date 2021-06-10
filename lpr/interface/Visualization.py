@@ -46,7 +46,7 @@ def create_image_window(img_original_scene: list, delay_interval: int, save=True
     cv2.waitKey(delay_interval * 1000)  # hold windows open for 3 seconds and then ends the program
 # end create_image_window
 
-def write_lp_frame_result_on_image(img_original_scene: list, plate_obj: list, color=Colors.GREEN) -> None:
+def write_lp_frame_on_image(img_original_scene: list, plate_obj: list, color=Colors.GREEN) -> None:
     # a method to place the text of the found license plate and a rectangle around the detected plate om the image
 
     warnings.filterwarnings("ignore")  # a statement to disable warnings appearing in the output
