@@ -1,9 +1,10 @@
 # Chars_Detection.py
 
+import math  # importing the LPR math
 import os  # imports the system module
+# imports the computer vision modules
 import cv2  # importing the cv module
 import numpy as np  # importing the LPR numpy and uses its function by the name 'np'
-import math  # importing the LPR math
 # importing the python script in the project as modules
 from ..preprocess import Preprocess   # imports the class to preprocess
 from ..chars import PossibleChar  # imports the class to defines a possible char
@@ -28,13 +29,13 @@ def load_train_knn(flattened_imgs_file=None, classifications_file=None) -> bool:
         classifications_file = f"{location}\\dataset\\classifications.txt"  # redefines the path
     # end if
 
-    npa_classifications = Preprocess.load_file(file=classifications_file)  # checks the classification
-    npa_flattened_images = Preprocess.load_file(file=flattened_imgs_file)  # checks the flattened images
+    npa_classifications = Preprocess.load_file(file=classifications_file)  # checks the classification file
+    npa_flattened_images = Preprocess.load_file(file=flattened_imgs_file)  # checks the flattened images file
 
-    # reshape numpy array to 1d, necessary to pass to call to train
+    # reshapes numpy array to 1d, necessary to pass to call to train
     npa_classifications = npa_classifications.reshape((npa_classifications.size, 1))
 
-    k_nearest.setDefaultK(1)  # set default K to 1
+    k_nearest.setDefaultK(1)  # sets default K to 1
     k_nearest.train(npa_flattened_images, cv2.ml.ROW_SAMPLE, npa_classifications)  # train KNN object
 
     return k_nearest  # if we got here training was successful so return true
@@ -43,7 +44,8 @@ def load_train_knn(flattened_imgs_file=None, classifications_file=None) -> bool:
 def detect_chars_in_plates(possible_plates_lst: list) -> list:  # the function takes the possible plates list
     # this function operates the chars detection on the found license plates
 
-    for possible_plate in possible_plates_lst:  # for each possible plate, this is a big for loop that takes up most of the function
+    # for each possible plate, this is a big for loop that takes up most of the function
+    for possible_plate in possible_plates_lst:
         # calls the method to process the scales of the images
         possible_plate.img_thresh = Preprocess.preprocess(possible_plate.img_plate)
 
@@ -57,10 +59,10 @@ def detect_chars_in_plates(possible_plates_lst: list) -> list:  # the function t
         # find all possible chars in the plate, this function first finds all contours, then only includes contours
         possible_chars_in_plate_lst = find_possible_chars_in_plate(possible_plate.img_thresh)
         # given a list of all possible chars, find groups of matching chars within the plate
-        matching_chars_in_plate_lists_lst = matching_chars_list_of_lists(possible_chars_in_plate_lst)
+        matching_chars_in_plate_lists_lst = matching_chars_lists_lst(possible_chars_in_plate_lst)
 
         if len(matching_chars_in_plate_lists_lst) == 0:  # if no groups of matching chars were found in the plate
-            possible_plate.str_chars = ""
+            possible_plate.str_chars = ""  # redefines the string
 
             continue  # go back to top of for loop
         # end if
@@ -72,21 +74,19 @@ def detect_chars_in_plates(possible_plates_lst: list) -> list:  # the function t
             matching_chars_in_plate_lists_lst[i] = remove_inner_overlapping_chars(matching_chars_in_plate_lists_lst[i])
         # end for
 
-        # within each possible plate, suppose the longest list of potential matching chars is the actual list of chars
-        longest_chars_list_len = 0
-        longest_chars_inx = 0
+        longest_chars_list_len = 0  # defines the default value for the indexes of the chars
 
         # loop through all the vectors of matching chars, get the index of the one with the most chars
         for i in range(0, len(matching_chars_in_plate_lists_lst)):
             if len(matching_chars_in_plate_lists_lst[i]) > longest_chars_list_len:  # if there is a new longest char:
                 longest_chars_list_len = len(matching_chars_in_plate_lists_lst[i])  # redefines the longest length
-                longest_chars_inx = i  # adds to the counter
             # end if
         # end for
 
         # suppose that the longest list of matching chars within the plate is the actual list of chars
-        longest_matching_chars_in_plate_lst = matching_chars_in_plate_lists_lst[longest_chars_inx]
+        longest_matching_chars_in_plate_lst = matching_chars_in_plate_lists_lst[i]
 
+        # defines the license plate string form the returned value of the function to find the chars of the license plate
         possible_plate.str_chars = recognize_chars_in_plate(possible_plate.img_thresh, longest_matching_chars_in_plate_lst)
     # end of big for loop that takes up most of the function
 
@@ -133,7 +133,7 @@ def check_possible_char(possible_char: str) -> bool:  # the function takes the p
     # end if
 # end check_if_possible_char
 
-def matching_chars_list_of_lists(possible_chars_lst: list) -> list:  # the function takes as an argument the list of possible chars
+def matching_chars_lists_lst(possible_chars_lst: list) -> list:  # the function takes as an argument the list of possible chars
     # with this function, we start off with all the possible chars in one big list
 
     matching_chars_list_lst = []  # this will be the return value
@@ -156,11 +156,12 @@ def matching_chars_list_of_lists(possible_chars_lst: list) -> list:  # the funct
         # remove the current list of matching chars from the big list so we don't use those same chars twice,
         possible_chars_current_removed_lst = list(set(possible_chars_lst) - set(matching_chars_lst))
         # recursive call
-        recursive_matching_chars_list_lst = matching_chars_list_of_lists(possible_chars_current_removed_lst)
+        recursive_matching_chars_list_lst = matching_chars_lists_lst(possible_chars_current_removed_lst)
 
         # for each list of matching chars found by recursive call
         for recursive_list_of_matching_chars in recursive_matching_chars_list_lst:
-            matching_chars_list_lst.append(recursive_list_of_matching_chars)  # add to our original list of lists of matching chars
+            # add to our original list of lists of matching chars
+            matching_chars_list_lst.append(recursive_list_of_matching_chars)
         # end for
 
         break  # breaks the for loop
@@ -169,7 +170,7 @@ def matching_chars_list_of_lists(possible_chars_lst: list) -> list:  # the funct
     return matching_chars_list_lst  # returns the chars list
 # end find_list_of_lists_of_matching_chars
 
-def matching_chars_list(possible_char: str, chars_lst: list) -> list:  # the function takes as arguments the possible chars and list of chars
+def matching_chars_list(possible_char: str, chars_lst: list) -> list:  # the method takes the possible chars and list of chars
     # the purpose of this function is, given a possible char and a big list of possible chars, find all chars in the big list
 
     matching_chars_lst = []  # this will be the return value
@@ -179,19 +180,21 @@ def matching_chars_list(possible_char: str, chars_lst: list) -> list:  # the fun
             continue  # continues
         # end if
 
-        # compute stuff to see if chars are a match
-        chars_dis_flt = distance_between_chars(possible_char, possible_matching_char)
-        chars_angle_flt = angle_between_chars(possible_char, possible_matching_char)
+        chars_dis_flt = distance_between_chars(possible_char, possible_matching_char)  # calculates the distance of the chars
+        chars_angle_flt = angle_between_chars(possible_char, possible_matching_char)  # calculates the angle of the chars
 
-        area_change_flt = float(abs(possible_matching_char.bounding_rect_area - possible_char.bounding_rect_area)) / float(
-            possible_char.bounding_rect_area
-        )
-        width_change_flt = float(abs(possible_matching_char.bounding_rect_width - possible_char.bounding_rect_width)) / float(
-            possible_char.bounding_rect_width
-        )
-        height_change_flt = float(abs(possible_matching_char.bounding_rect_height - possible_char.bounding_rect_height)) / float(
-            possible_char.bounding_rect_height
-        )
+        # calculates the change of dimension
+        area_change_flt = float(
+            abs(possible_matching_char.bounding_rect_area - possible_char.bounding_rect_area)
+        ) / float(possible_char.bounding_rect_area)
+        # calculates the change of dimension
+        width_change_flt = float(
+            abs(possible_matching_char.bounding_rect_width - possible_char.bounding_rect_width)
+        ) / float(possible_char.bounding_rect_width)
+        # calculates the change of dimension
+        height_change_flt = float(
+            abs(possible_matching_char.bounding_rect_height - possible_char.bounding_rect_height)
+        ) / float(possible_char.bounding_rect_height)
 
         # check if chars match to each other and are valid for existing chars
         if (
@@ -202,7 +205,8 @@ def matching_chars_list(possible_char: str, chars_lst: list) -> list:  # the fun
                 height_change_flt < AreasDimensions.MAX_CHANGE_IN_HEIGHT
         ):
 
-            matching_chars_lst.append(possible_matching_char)  # if the chars are a match, add the current char to list of matching chars
+            # if the chars are a match, add the current char to list of matching chars
+            matching_chars_lst.append(possible_matching_char)
         # end if
     # end for
 
@@ -221,9 +225,8 @@ def distance_between_chars(first_char: str, second_char: str) -> float:  # the f
 def angle_between_chars(first_char, second_char) -> float:  # the function takes the a couple of following chars
     # use basic trigonometry (SOH CAH TOA) to calculate angle between chars
 
-    # makes float values for x and y scales
-    adj_flt = float(abs(first_char.center_x - second_char.center_x))
-    opp_flt = float(abs(first_char.center_y - second_char.center_y))
+    adj_flt = float(abs(first_char.center_x - second_char.center_x))  # makes float values for x and y scales
+    opp_flt = float(abs(first_char.center_y - second_char.center_y))  # makes float values for x and y scales
 
     if adj_flt != 0.0:  # if the distance is 0, to save the program from crushing:
         rad_angle_flt = math.atan(opp_flt / adj_flt)  # if adjacent is not zero, calculate angle
@@ -246,16 +249,19 @@ def remove_inner_overlapping_chars(matching_chars_lst: list) -> list:  # the fun
         for other_char in matching_chars_lst:  # checks for other rel chars
             if current_char != other_char:  # if current char and other char are not the same char:
                 # if current char and other char have center points at almost the same location:
-                if distance_between_chars(current_char, other_char) < \
-                   (current_char.diagonal_size * AreasDimensions.MIN_DIAG_SIZE_MULTIPLE_AWAY):
+                if distance_between_chars(current_char, other_char) < (
+                        current_char.diagonal_size * AreasDimensions.MIN_DIAG_SIZE_MULTIPLE_AWAY
+                ):
                     # if we get in here we have found overlapping chars next we identify which char is smaller:
                     if current_char.bounding_rect_area < other_char.bounding_rect_area:
-                        if current_char in matching_chars_inner_removed_lst:  # if current char was not already removed on a previous pass:
+                        # if current char was not already removed on a previous pass:
+                        if current_char in matching_chars_inner_removed_lst:
                             matching_chars_inner_removed_lst.remove(current_char)  # then remove current char
                         # end if
 
                     else:  # else if other char is smaller than current char
-                        if other_char in matching_chars_inner_removed_lst:  # if other char was not already removed on a previous pass:
+                        # if other char was not already removed on a previous pass:
+                        if other_char in matching_chars_inner_removed_lst:
                             matching_chars_inner_removed_lst.remove(other_char)  # then remove other char
                         # end if
                     # end if
@@ -309,11 +315,10 @@ def recognize_chars_in_plate(img_thresh: np.array, matching_chars_lst: list, col
 
         npa_roi_resized = np.float32(npa_roi_resized)  # convert from 1d numpy array of ints to 1d numpy array of floats
 
-        _, npa_results, neigh_resp, dists = k_nearest.findNearest(npa_roi_resized, k=1)  # finally we can call findNearest !!!
+        # calls the method to find the char
+        _, npa_results, neigh_resp, dists = k_nearest.findNearest(npa_roi_resized, k=1)
 
-        valid_char = str(chr(int(npa_results[0][0])))  # defines the valid char
-
-        chars_str += valid_char  # append current char to full string
+        chars_str += str(chr(int(npa_results[0][0])))  # append current char to full string
     # end for
 
     return chars_str  # returns the string of chars found on the license plate
