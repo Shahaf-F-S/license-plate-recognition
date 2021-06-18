@@ -25,7 +25,7 @@ Just a bit about me...
   Shahaf Frank-Shapir
 
 - program version:
-  1.2.7
+  1.3.1
 
 - programming language:
   python 3.8.6 (100%)
@@ -61,7 +61,7 @@ pip install opencv-python==4.3.0.36
 - install app dependencies by writing the "-r" option to install the requirements
   writen in a file, and write the following line in the project directory:
 ````
-pip install -r data/file/requirements.txt
+pip install -r requirements.txt
 ````
 
 run the app
