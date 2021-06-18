@@ -3,9 +3,6 @@
 > The module is flexible and equipped with objects and functions to make the process of LPR easy and fast.
 > The program creates an artificial k nearest neighbour model that detects and reads licensee plate from a car image.
 
-![Functions](https://github.com/Shahaf-F-S/vehicle-detection-lpr-gate-control/blob/main/program_images/app/control.png)
-![Functions](https://github.com/Shahaf-F-S/vehicle-detection-lpr-gate-control/blob/main/program_images/app/result.png)
-
 first of all
 ------------
 
