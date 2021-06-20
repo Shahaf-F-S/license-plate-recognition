@@ -22,7 +22,7 @@ def main() -> None:
     # defines the modules list for the package
     packages = ['lpr', 'lpr.chars', 'lpr.definition', 'lpr.interface', 'lpr.plates', 'lpr.preprocess', 'lpr.test']
     # defines the required packages list to install for the package
-    install_requires = [line.replace("\n", "") for line in open("requirements.txt", "r").readlines()]
+    install_requires = ["opencv-python==4.3.0.36"]
 
     package_data = {"lpr": ['dataset/*.txt']}  # defines the additional files to include in the package
 
