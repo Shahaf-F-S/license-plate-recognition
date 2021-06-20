@@ -2,3 +2,6 @@
 /.idea/
 /venv/
 /.git/
+/dist/
+/license_plate_recognition.egg-info/
+.zip
