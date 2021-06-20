@@ -27,11 +27,11 @@ def get_scale_percent(scale_percent: float, origin_width: int) -> float:  # the 
     return scale_percent  # returns the value of the scale
 # end get_scale_percent
 
-def create_image_window(origin_img: list, delay_interval: int, save=True, path="") -> None:
+def create_image_window(origin_img: list, delay_interval: int, saving_file=False) -> None:
     # this method shows the windows
 
-    if save and os.path.exists(path):  # if the bool value is 'True':
-        cv2.imwrite(path, origin_img)  # saves the processed_image
+    if saving_file and os.path.exists(saving_file):  # if the bool value is 'True':
+        cv2.imwrite(saving_file, origin_img)  # saves the processed_image
     # end in
 
     cv2.destroyWindow("Image Original Scene")  # destroys the unscaled window
