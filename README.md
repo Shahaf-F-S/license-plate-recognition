@@ -84,7 +84,7 @@ use the module
 ````python
 from lpr import license_plate_recognition  # imports the function to get the license plate
 
-def main(image_file=None, image=None, show=True, delay_interval=0, saving_file=False) -> None:
+def main(image_file=None, image=None, show=True, delay_interval=0, saving_file=False) -> str:
     # this function is the main function to test the program.
     return license_plate_recognition(image_file=image_file,
                                      image=image, show=show,
