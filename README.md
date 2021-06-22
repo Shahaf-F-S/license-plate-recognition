@@ -93,10 +93,10 @@ def main(image_file=None, image=None, show=True, delay_interval=0, saving_file=F
 # end main
 
 if __name__ == "__main__":  # if there is a main function in the program:
-  # calls the function th operate the script.
-  license_plate = main(image_file="<CAR IMAGE FILE PATH>")
-
-  print(license_plate)  # prints the license plate.
+    # calls the function th operate the script.
+    license_plate = main(image_file="<CAR IMAGE FILE PATH>")
+  
+    print(license_plate)  # prints the license plate.
 # end if
 ````
 
@@ -105,27 +105,27 @@ if __name__ == "__main__":  # if there is a main function in the program:
 from lpr import LPR  # imports the function to get the license plate
 
 def main(image_file=None, image=None, show=True, delay_interval=0, saving_file=False) -> str:
-  # this function runs the license plate recognition.
-
-  # creates the lpr object to run the lpr.
-  lpr_record = LPR(image_file=image_file, delay_interval=delay_interval, saving_file=saving_file)
-
-  license_plate = lpr_record.read_lp_from_image()  # calls the method to read the license plate.
-
-  if show:  # if the value is to show the results:
-    lpr_record.visualize_results(saving_file=saving_file)  # calls the method to show the results.
-
-  elif save and not show:  # if the value is to save the results:
-    lpr_record.save_visualize_results()  # calls the method to save the results.
-  # end if
-
-  return license_plate  # returns the license plate.
+    # this function runs the license plate recognition.
+  
+    # creates the lpr object to run the lpr.
+    lpr_record = LPR(image_file=image_file, delay_interval=delay_interval, saving_file=saving_file)
+  
+    license_plate = lpr_record.read_lp_from_image()  # calls the method to read the license plate.
+  
+    if show:  # if the value is to show the results:
+      lpr_record.visualize_results(saving_file=saving_file)  # calls the method to show the results.
+  
+    elif save and not show:  # if the value is to save the results:
+      lpr_record.save_visualize_results()  # calls the method to save the results.
+    # end if
+  
+    return license_plate  # returns the license plate.
 # end main
 
 if __name__ == "__main__":  # if there is a main function in the program:
-  # calls the function th operate the script.
-  license_plate = main(image_file="<CAR IMAGE FILE PATH>")
-
-  print(license_plate)  # prints the license plate.
+    # calls the function th operate the script.
+    license_plate = main(image_file="<CAR IMAGE FILE PATH>")
+  
+    print(license_plate)  # prints the license plate.
 # end if
 ````
