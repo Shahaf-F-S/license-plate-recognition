@@ -58,8 +58,6 @@ def read_lp_from_image(image: np.ndarray, sort=True) -> list:
         possible_plates_lst = [PossiblePlate()]  # returns a list with the empty plate
     # end if
 
-    plate_obj = possible_plates_lst[0]  # define the plate
-
     if sort:  # if the value is to sort the list:
         return [plate.str_chars for plate in possible_plates_lst]  # returns the plate object
 
@@ -73,18 +71,18 @@ def read_lp_from_file(image_file: str, sort=True) -> list:
     return read_lp_from_image(read_image_file(image_file), sort=sort)  # returns the plate object
 # end read_lp_from_file
 
-def process_visualized_results(image: np.ndarray, plate, license_plate: str) -> np.ndarray:
+def process_visualized_results(image: np.ndarray, plate: PossiblePlate) -> np.ndarray:
     # this function run the results visualization
     image = interface.write_lp_frame_on_image(image, plate)  # calls the function
     # operate the function to center the chars on the image window
-    return interface.write_lp_chars_on_image(image, plate, license_plate)
+    return interface.write_lp_chars_on_image(image, plate, plate.srt_chars)
 # end process_visualized_results
 
 def none_thread_visualization(image: np.ndarray, plate, license_plate: str, delay_interval: int, saving_file: str) -> None:
     # calls the method show the window of the image
 
     # reshapes the image
-    image = process_visualized_results(image=image, plate=plate, license_plate=license_plate)
+    image = process_visualized_results(image=image, plate=plate)
 
     # operate the function to center the chars on the image window
     interface.create_image_window(image, saving_file=saving_file, delay_interval=delay_interval)
@@ -110,7 +108,10 @@ def visualized_lpr_from_image(image: np.ndarray, delay_interval=5, saving_file=F
     plate_obj = possible_plates_lst[0]
 
     # calls the function to show the results
-    visualize_results(image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval, saving_file=saving_file)
+    visualize_results(
+        image, plate_obj, plate_obj.str_chars, delay_interval=delay_interval,
+        saving_file=saving_file
+    )
 
     return [plate.str_chars for plate in possible_plates_lst]  # returns the plate object
 # end visualized_lpr_from_image
@@ -129,7 +130,9 @@ def license_plate_recognition(image_file=None, image=None, show=True, delay_inte
 
     if show:  # if the value is to show the visualized results:
         # returns the license plate string and shows the image
-        return visualized_lpr_from_image(image=image, delay_interval=delay_interval, saving_file=saving_file)[0]
+        return visualized_lpr_from_image(
+            image=image, delay_interval=delay_interval, saving_file=saving_file
+        )[0]
 
     else:  # if the value is not to show the visualized results:
         return read_lp_from_image(image=image)[0]  # returns the license plate string
@@ -174,7 +177,8 @@ class LPR:
     def read_lp_from_image(self) -> list:  # this method takes no arguments
         # this function is the main function of the license plate recognition module
 
-        self.possible_plates_lst = read_lp_from_image(image=self.image, sort=False)  # gets the plate object
+        # gets the plate object
+        self.possible_plates_lst = read_lp_from_image(image=self.image, sort=False)
         # defines the plate object by the list of plates
         self.plate = self.possible_plates_lst[0]
         # defines the license plate by the plate
@@ -193,17 +197,21 @@ class LPR:
     # end read_lp_from_file
 
     # defines a method to run the results visualization
+    def process_visualized_results(self) -> None:  # this method takes no arguments
+        # this function run the results visualization
+        self.processed_image = process_visualized_results(image=self.image, plate=self.plate)
+    # end process_visualized_results
+
+    # defines a method to run the results visualization
     def none_thread_visualization(self) -> None:  # this method takes no arguments
         # this function run the results visualization
 
-        # reshapes the image
-        self.processed_image = process_visualized_results(
-            image=self.image, plate=self.plate, license_plate=self.license_plate
-        )
+        self.process_visualized_results()  # reshapes the image
 
         # operate the function to center the chars on the image window
         interface.create_image_window(
-            self.processed_image, saving_file=self.saving_file, delay_interval=self.delay_interval
+            self.processed_image, saving_file=self.saving_file,
+            delay_interval=self.delay_interval
         )
 
         return self.processed_image  # returns the image
@@ -224,10 +232,7 @@ class LPR:
         # end if
 
         if self.processed_image is None:  # if the processed image doesn't exist:
-            # processes the image to save the results
-            self.processed_image = process_visualized_results(
-                image=self.image, plate=self.plate, license_plate=self.license_plate
-            )
+            self.process_visualized_results()  # reshapes the image
         # end if
 
         return cv2.imwrite(saving_file, self.processed_image)  # saves the image im a file

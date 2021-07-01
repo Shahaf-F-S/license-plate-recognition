@@ -7,6 +7,6 @@ windll.shcore.SetProcessDpiAwareness(True)  # improves the resolution
 
 # imports the function to get the license plate
 from .main import (
-    initialize_lpr_model, read_image_file, read_lp_from_image, read_lp_from_file, LPR,
+    initialize_lpr_model, read_image_file, read_lp_from_image, read_lp_from_file, LPR, process_visualized_results,
     visualize_results, visualized_lpr_from_image, visualized_lpr_from_file, model, license_plate_recognition
 )
