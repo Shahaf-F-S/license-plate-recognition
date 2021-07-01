@@ -75,7 +75,7 @@ def process_visualized_results(image: np.ndarray, plate: PossiblePlate) -> np.nd
     # this function run the results visualization
     image = interface.write_lp_frame_on_image(image, plate)  # calls the function
     # operate the function to center the chars on the image window
-    return interface.write_lp_chars_on_image(image, plate, plate.srt_chars)
+    return interface.write_lp_chars_on_image(image, plate, plate.str_chars)
 # end process_visualized_results
 
 def none_thread_visualization(image: np.ndarray, plate, license_plate: str, delay_interval: int, saving_file: str) -> None:
