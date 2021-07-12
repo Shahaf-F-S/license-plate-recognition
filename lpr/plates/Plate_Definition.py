@@ -4,7 +4,7 @@ class PossiblePlate:  # defines the class for possible recognition of the LP
     # this class defines the possible plate
 
     # defines the initial settings for variables values
-    def __init__(self) -> None:  # defines the rebooting of the class with init
+    def __init__(self) -> "PossiblePlate":  # defines the rebooting of the class with init
         # this is the init method of the class
 
         self.img_plate = None  # defines the value of plate being as None
