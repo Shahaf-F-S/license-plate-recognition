@@ -1,11 +1,11 @@
 # Plate_Definition.py
 
 class PossiblePlate:  # defines the class for possible recognition of the LP
-    # this class defines the possible plate
+    """The class to represent a possible plate"""
 
     # defines the initial settings for variables values
     def __init__(self) -> "PossiblePlate":  # defines the rebooting of the class with init
-        # this is the init method of the class
+        """Creates the possible class attributes"""
 
         self.img_plate = None  # defines the value of plate being as None
         self.img_thresh = None  # defines the value thresh of the image being as None

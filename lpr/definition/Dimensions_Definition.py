@@ -1,6 +1,8 @@
 # Dimensions_Definition.py
 
 class AreasDimensions:  # defines a class for the areas and dimension of the chars
+    """Defines the dimensions"""
+
     # detection script this class is required for the program
     MIN_PIXEL_WIDTH = 2
     MIN_PIXEL_HEIGHT = 8
@@ -12,6 +14,7 @@ class AreasDimensions:  # defines a class for the areas and dimension of the cha
     # constants for comparing two chars
     MIN_DIAG_SIZE_MULTIPLE_AWAY = 0.3
     MAX_DIAG_SIZE_MULTIPLE_AWAY = 5.0
+
     # defines max change for area, width and height
     MAX_CHANGE_IN_AREA = 0.5
     MAX_CHANGE_IN_WIDTH = 0.8
@@ -28,6 +31,8 @@ class AreasDimensions:  # defines a class for the areas and dimension of the cha
 # end AreasDimensions
 
 class Dimensions:  # a class to define the dimensions of the thresh for the image
+    """Defines the dimensions"""
+
     # this class defines the settings of the image manipulation
     GAUSSIAN_SMOOTH_FILTER_SIZE = (5, 5)  # the levels of filtering for some variations
     ADAPTIVE_THRESH_BLOCK_SIZE = 19  # the levels of filtering for some variations

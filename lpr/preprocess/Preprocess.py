@@ -10,8 +10,12 @@ class Preprocess:
 
     # defines a class method to preprocess the image for chars and plate detection
     @classmethod
-    def preprocess(self, origin_img: np.array) -> (list, list):  # defines a function to preprocess the picture
-        # this function operates the preprocessing of the image before the search for the lp
+    def preprocess(self, origin_img: np.array) -> (list, list):
+        """
+        Operates the preprocessing of the image before the search for the lp
+
+        :param origin_img: The original image object.
+        """
 
         # defines the gray scale of the image as an action
         img_grayscale = self.extract_value(origin_img)
@@ -32,20 +36,30 @@ class Preprocess:
 
     # defines a class method to extract tha values of the original image
     @staticmethod
-    def extract_value(origin_img: np.array) -> np.array:  # defines a function to extract the values from the picture
-        # this function extracts the value of the image
+    def extract_value(origin_img: np.array) -> np.array:
+        """
+        Operates the preprocessing of the image before the search for the lp
 
-        img_hsv = cv2.cvtColor(origin_img, cv2.COLOR_BGR2HSV)  # defines the colors object of the image
+        :param origin_img: The original image object.
+        """
 
-        _, _, img_value = cv2.split(img_hsv)  # splits the values of the image colors
+        # defines the colors object of the image
+        img_hsv = cv2.cvtColor(origin_img, cv2.COLOR_BGR2HSV)
+
+        # splits the values of the image colors
+        _, _, img_value = cv2.split(img_hsv)
 
         return img_value  # returns the value of the image
     # end extract_value
 
     # defines a class method to process the original image to max colors contrast
     @staticmethod
-    def maximize_contrast(img_grayscale: np.array) -> np.array:  # defines the maximum size for the image
-        # this function maximizes the contrast of the colors in the original picture
+    def maximize_contrast(img_grayscale: np.array) -> np.array:
+        """
+        Operates the preprocessing of the image before the search for the lp
+
+        :param img_grayscale: The black and white image.
+        """
 
         # defines the structuring element of the image
         structure = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
@@ -63,8 +77,14 @@ class Preprocess:
 
     # defines a class method to check and operate the exception on classifications
     @staticmethod
-    def load_file(file) -> None:  # the method takes no arguments
-        # this function operates the classifications
+    def load_file(file) -> np.float32:  # the method takes no arguments
+        """
+        Loads the content of the file.
+
+        :param file: The file to load the text from
+
+        :return: The value to return the text with
+        """
         return np.loadtxt(file, np.float32)  # read in training classifications
     # end load_file
 # end Preprocess

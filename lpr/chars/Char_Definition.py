@@ -4,11 +4,15 @@ import cv2  # importing the LPR cv2
 import math  # imports the LPR os
 
 class PossibleChar:  # makes a class to define a possible char/number on the LP
-    # this class defines the possible chars
+    """A possible char class"""
 
     # defines the initial settings for variables values
     def __init__(self, _contour: int) -> "PossibleChar":  # defines the rebooting of the class with init
-        # this is the init method of the class
+        """
+        Defines the class attributes.
+
+        :param _contour: The contour value.
+        """
 
         self.contour = _contour  # defines the contours of the picture
 
@@ -23,6 +27,7 @@ class PossibleChar:  # makes a class to define a possible char/number on the LP
 
         # the calculation of the recognition of letters and numbers on the picture
         self.center_x = (self.bounding_rect_x + self.bounding_rect_x + self.bounding_rect_width) / 2
+        # the calculation of the recognition of letters and numbers on the picture
         self.center_y = (self.bounding_rect_y + self.bounding_rect_y + self.bounding_rect_height) / 2
 
         # calculates the size of the rectangle
