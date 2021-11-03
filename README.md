@@ -35,7 +35,7 @@ before we start
 
 #### description:
 
-- The program uses ai models to detect, process and read license plates of car images.
+- The program uses AI models to detect, process and read license plates of car images.
 
 - you can either provide an image object creates as a numpy array, or supply the path to the car image file.
 
