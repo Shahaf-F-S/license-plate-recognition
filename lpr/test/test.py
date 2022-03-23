@@ -2,7 +2,7 @@
 
 import numpy as np  # imports the data module
 # imports the program module
-from lpr.main import LPR  # imports the function to get the license plate
+from lpr.License_Plate_Recognition import LPR  # imports the function to get the license plate
 
 def main(
         image_file: str = None, image: np.ndarray = None, show: bool = True,

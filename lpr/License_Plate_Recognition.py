@@ -19,8 +19,8 @@ def initialize_lpr_model(
     """
     Creates the model with the data files.
 
-    :param flattened_imgs_file: The file for the images data.
-    :param classifications_file: The file for the classifications data.
+    :param flattened_imgs_file: The file for the images' data.
+    :param classifications_file: The file for the classifications' data.
 
     :return: The k nearest neighbour model.
     """
@@ -62,11 +62,12 @@ def configure_image_file_data(img_file: str, image: np.ndarray) -> np.ndarray:
     :return: The image object.
     """
 
+    # if the image is a file path
     if isinstance(img_file, str) and not isinstance(image, np.ndarray) and \
        os.path.exists(img_file):
         return read_image_file(img_file=img_file)  # reads the image data from the file
 
-    else:  # if the value is to returns the image:
+    else:  # if the value is to return the image:
         return image  # returns the image
     # end if
 # end configure_image_file_data
@@ -83,9 +84,8 @@ def read_lp_from_image(image: np.ndarray, sort: bool = True) -> list:
 
     # creates an instance of a class and operates its methods
     possible_plates_lst = detect_chars_in_plates(detect_plates_in_scene(image))
-    # sorts the list
-    possible_plates_lst.sort(key=lambda plate: len(plate.str_chars), reverse=True)
     # takes the best result of the results list and defines it by name
+    possible_plates_lst.sort(key=lambda plate: len(plate.str_chars), reverse=True)
 
     if len(possible_plates_lst) == 0:  # if no plates were detected:
         possible_plates_lst = [PossiblePlate()]  # returns a list with the empty plate
@@ -170,8 +170,7 @@ def visualize_results(
     # starts the thread to run the visualization
     return threading.Thread(
         target=lambda: none_thread_visualization(
-            image=image, delay_interval=delay_interval,
-            plate=plate, saving_file=saving_file
+            image=image, delay_interval=delay_interval, plate=plate, saving_file=saving_file
         )
     ).start()
 # end visualize_results
