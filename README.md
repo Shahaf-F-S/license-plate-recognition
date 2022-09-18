@@ -81,22 +81,26 @@ use the module
 - import the LPR  functions and classes to implement in a program:
 
 > - use the module with none Object-Oriented way:
+
 ````python
 from lpr import license_plate_recognition  # imports the function to get the license plate
 
+
 def main(image_file=None, image=None, show=True, delay_interval=0, saving_file=False) -> str:
-    # this function is the main function to test the program.
-    return license_plate_recognition(image_file=image_file,
-                                     image=image, show=show,
-                                     delay_interval=delay_interval,
-                                     saving_file=saving_file)
+  # this function is the main function to test the program.
+  return license_plate_recognition(source=image_file,
+                                   image=image, show=show,
+                                   delay=delay_interval,
+                                   destination=saving_file)
+
+
 # end main
 
 if __name__ == "__main__":  # if there is a main function in the program:
-    # calls the function th operate the script.
-    license_plate = main(image_file="<CAR IMAGE FILE PATH>")
-  
-    print(license_plate)  # prints the license plate.
+  # calls the function th operate the script.
+  license_plate = main(image_file="<CAR IMAGE FILE PATH>")
+
+  print(license_plate)  # prints the license plate.
 # end if
 ````
 

@@ -1,0 +1,373 @@
+# test.py
+
+import threading
+import os
+from typing import Optional, Union
+
+import cv2
+import numpy as np
+
+from . import interface
+from .chars import detect_chars_in_plates, load_train_knn
+from .plates import detect_plates_in_scene, PossiblePlate
+
+initialized = False
+
+def initialize_lpr_model(
+        flattened: Optional[str] = None, classifications: Optional[str] = None
+) -> cv2.ml.KNearest_create:
+    """
+    Creates the model with the data files.
+
+    :param flattened: The file for the images' data.
+    :param classifications: The file for the classifications' data.
+
+    :return: The k nearest neighbour model.
+    """
+
+    global initialized, model
+
+    if not initialized:
+        model = load_train_knn(
+            flattened=flattened, classifications=classifications
+        )
+
+        initialized = True
+    # end if
+
+    return model
+# end initialize_lpr_model
+
+def read_image_file(path: str) -> np.ndarray:
+    """
+    Reads the image data from the given file path.
+
+    :param path: The file to read the image data from.
+
+    :return: The image object.
+    """
+
+    return cv2.imread(path)
+# end read_image_file
+
+def configure_image_file_data(source: str, image: np.ndarray) -> np.ndarray:
+    """
+    Reads the image data from the given file path.
+
+    :param source: The file to read the image data from.
+    :param image: The image object.
+
+    :return: The image object.
+    """
+
+    if (
+        isinstance(source, str) and
+        not isinstance(image, np.ndarray) and
+        os.path.exists(source)
+    ):
+        return read_image_file(path=source)
+
+    else:
+        return image
+    # end if
+# end configure_image_file_data
+
+def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> list:
+    """
+    Reads the license plate from the image data.
+
+    :param image: The image object.
+    :param sort: The value to return the best match for a license plate
+
+    :return: The image object.
+    """
+
+    possible_plates_lst = detect_chars_in_plates(detect_plates_in_scene(image))
+    possible_plates_lst.sort(key=lambda plate: len(plate.chars), reverse=True)
+
+    if len(possible_plates_lst) == 0:
+        possible_plates_lst = [PossiblePlate()]
+    # end if
+
+    if sort:
+        return [plate.chars for plate in possible_plates_lst]
+
+    else:
+        return possible_plates_lst
+    # end if
+# end get_license_plate
+
+def read_lp_from_file(source: str, sort: Optional[bool] = True) -> list:
+    """
+    Reads the license plate from the image data.
+
+    :param source: The file to read the image data from.
+    :param sort: The value to return the best match for a license plate
+
+    :return: The image object.
+    """
+
+    return read_lp_from_image(read_image_file(source), sort=sort)
+# end read_lp_from_file
+
+def process_visualized_results(image: np.ndarray, plate: PossiblePlate) -> np.ndarray:
+    """
+    Writes the license plate data on the image to visualize it.
+
+    :param image: The image object.
+    :param plate: The plate object to read the data from.
+
+    :return: The image object.
+    """
+
+    return interface.write_lp_chars_on_image(
+        interface.write_lp_frame_on_image(image, plate), plate
+    )
+# end process_visualized_results
+
+def none_thread_visualization(
+        image: np.ndarray, plate: PossiblePlate, delay: Optional[int] = 0,
+        destination: Optional[Union[str, bool]] = False
+) -> None:
+    """
+    Writes the license plate data on the image to visualize it.
+
+    :param image: The image object.
+    :param plate: The plate object to read the data from.
+    :param delay: The amount of seconds to keep the window on the screen.
+    :param destination: The value to save the image ina file and the file path
+
+    :return: The image object.
+    """
+
+    image = process_visualized_results(image=image, plate=plate)
+
+    interface.create_image_window(
+        image, destination=destination, delay=delay
+    )
+
+    return image
+# end none_thread_visualization
+
+def visualize_results(
+        image: np.ndarray, plate: PossiblePlate, delay: Optional[int] = 5,
+        destination: Optional[Union[str, bool]] = False
+) -> None:
+    """
+    Writes the license plate data on the image to visualize it.
+
+    :param image: The image object.
+    :param plate: The plate object to read the data from.
+    :param delay: The amount of seconds to keep the window on the screen.
+    :param destination: The value to save the image ina file and the file path
+
+    :return: The image object.
+    """
+
+    return threading.Thread(
+        target=lambda: none_thread_visualization(
+            image=image, delay=delay, plate=plate, destination=destination
+        )
+    ).start()
+# end visualize_results
+
+def visualized_lpr_from_image(
+        image: np.ndarray, delay: Optional[int] = 5,
+        destination: Optional[Union[str, bool]] = False
+) -> list:
+    """
+    Writes the license plate data on the image to visualize it.
+
+    :param image: The image object.
+    :param delay: The amount of seconds to keep the window on the screen.
+    :param destination: The value to save the image ina file and the file path
+
+    :return: The image object.
+    """
+
+    possible_plates_lst = read_lp_from_image(image, sort=False)
+    plate_obj = possible_plates_lst[0]
+
+    visualize_results(
+        image=image, plate=plate_obj, delay=delay,
+        destination=destination
+    )
+
+    return [plate.chars for plate in possible_plates_lst]
+# end visualized_lpr_from_image
+
+def visualized_lpr_from_file(
+        source: str, delay: Optional[int] = 5,
+        destination: Optional[Union[str, bool]] = False
+) -> list:
+    """
+    Writes the license plate data on the image to visualize it.
+
+    :param source: The file to read the image data from.
+    :param delay: The amount of seconds to keep the window on the screen.
+    :param destination: The value to save the image ina file and the file path
+
+    :return: The image object.
+    """
+
+    return visualized_lpr_from_image(
+        read_image_file(source), delay=delay,
+        destination=destination
+    )
+# end visualized_lpr_from_file
+
+def license_plate_recognition(
+        source: Optional[str] = None, image: Optional[np.ndarray] = None,
+        show: Optional[bool] = True, delay: Optional[int] = 5,
+        destination: Optional[Union[str, bool]] = False
+) -> list:
+    """
+    Writes the license plate data on the image to visualize it.
+
+    :param image: The image object.
+    :param source: The file to read the image data from.
+    :param delay: The amount of seconds to keep the window on the screen.
+    :param destination: The value to save the image ina file and the file path
+    :param show: The vale to show the image results.
+
+    :return: The image object.
+    """
+
+    image = configure_image_file_data(source=source, image=image)
+
+    if show:
+        return visualized_lpr_from_image(
+            image=image, delay=delay, destination=destination
+        )[0]
+
+    else:
+        return read_lp_from_image(image=image)[0]
+    # end if
+# end license_plate_recognition
+
+model = initialize_lpr_model()
+
+class LPR:
+    """A class to represent the process of license plate recognition."""
+
+    def __init__(
+            self, source: Optional[str] = None, image: Optional[np.ndarray] = None,
+            delay: Optional[int] = 5, destination: Optional[Union[str, bool]] = None
+    ) -> None:
+        """
+        Writes the license plate data on the image to visualize it.
+
+        :param image: The image object.
+        :param source: The file to read the image data from.
+        :param delay: The amount of seconds to keep the window on the screen.
+        :param destination: The value to save the image ina file and the file path
+
+        :return: The image object.
+        """
+
+        self.source = source
+        self.destination = destination
+
+        self.delay = delay
+
+        self.image = image
+
+        self.processed_image = None
+        self.license_plate = None
+        self.plate = None
+
+        self.possible_plates = []
+
+        self.image = self.read_image_file()
+
+        self.model = model
+    # end __init__
+
+    def read_image_file(self) -> np.ndarray:
+        """
+        Reads the image data and returns an array of the data
+
+        :returns: The image object.
+        """
+
+        return configure_image_file_data(
+            source=self.source, image=self.image
+        )
+        # end if
+    # end read_image_file
+
+    def read_lp_from_image(self) -> str:
+        """
+        Main function of the license plate recognition module
+
+        :return: The results license plate list.
+        """
+
+        self.possible_plates = read_lp_from_image(image=self.image, sort=False)
+        self.plate = self.possible_plates[0]
+        self.license_plate = self.plate.chars
+
+        return self.license_plate
+    # end read_lp_from_image
+
+    def read_lp_from_file(self, source: str) -> str:
+        """
+        Main function of the license plate recognition module
+
+        :param source: The file to read the image data from.
+
+        :return: The results license plate list.
+        """
+
+        self.source = source
+
+        return self.read_lp_from_image()
+    # end read_lp_from_file
+
+    def process_visualized_results(self) -> None:
+        """Visualizes the results"""
+
+        self.processed_image = process_visualized_results(
+            image=self.image, plate=self.plate
+        )
+    # end process_visualized_results
+
+    def none_thread_visualization(self) -> None:
+        """Visualizes the results"""
+
+        self.process_visualized_results()
+
+        interface.create_image_window(
+            self.processed_image, destination=self.destination,
+            delay=self.delay
+        )
+
+        return self.processed_image
+    # end none_thread_visualization
+
+    def visualize_results(self) -> None:
+        """Visualizes the results."""
+
+        return threading.Thread(
+            target=self.none_thread_visualization
+        ).start()
+    # end visualize_results
+
+    def save_visualize_results(self, destination: Optional[Union[str, bool]] = False) -> None:
+        """
+        Visualizes the results.
+
+        :param destination: The file to read the image data from.
+        """
+
+        if destination is None and self.destination is not None:
+            destination = self.destination
+        # end if
+
+        if self.processed_image is None:
+            self.process_visualized_results()
+        # end if
+
+        return cv2.imwrite(destination, self.processed_image)
+    # end save_visualize_results
+# end LPR
