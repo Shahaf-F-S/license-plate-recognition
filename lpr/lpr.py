@@ -15,7 +15,7 @@ initialized = False
 
 def initialize_lpr_model(
         flattened: Optional[str] = None, classifications: Optional[str] = None
-) -> cv2.ml.KNearest_create:
+) -> cv2.ml.KNearest:
     """
     Creates the model with the data files.
 
@@ -72,7 +72,7 @@ def configure_image_file_data(source: str, image: np.ndarray) -> np.ndarray:
     # end if
 # end configure_image_file_data
 
-def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> list:
+def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[str]:
     """
     Reads the license plate from the image data.
 
@@ -83,21 +83,42 @@ def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> list:
     """
 
     possible_plates = detect_chars_in_plates(detect_plates_in_scene(image))
-    possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
+    
+    if sort:
+        possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
+    # end if
 
     if len(possible_plates) == 0:
-        possible_plates = [PossiblePlate()]
+        return [""]
     # end if
 
+    return [plate.chars for plate in possible_plates]
+# end read_lp_from_image
+
+def get_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[str]:
+    """
+    Reads the license plate from the image data.
+
+    :param image: The image object.
+    :param sort: The value to return the best match for a license plate
+
+    :return: The image object.
+    """
+
+    possible_plates = detect_chars_in_plates(detect_plates_in_scene(image))
+    
     if sort:
-        return [plate.chars for plate in possible_plates]
-
-    else:
-        return possible_plates
+        possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
     # end if
-# end get_license_plate
 
-def read_lp_from_file(source: str, sort: Optional[bool] = True) -> list:
+    if len(possible_plates) == 0:
+        return [PossiblePlate()]
+    # end if
+
+    return possible_plates
+# end get_lp_from_image
+
+def read_lp_from_file(source: str, sort: Optional[bool] = True) -> List[str]:
     """
     Reads the license plate from the image data.
 
@@ -110,7 +131,7 @@ def read_lp_from_file(source: str, sort: Optional[bool] = True) -> list:
     return read_lp_from_image(read_image_file(source), sort=sort)
 # end read_lp_from_file
 
-def process_visualized_results(image: np.ndarray, plate: PossiblePlate) -> np.ndarray:
+def write_results_on_image(image: np.ndarray, plate: PossiblePlate) -> np.ndarray:
     """
     Writes the license plate data on the image to visualize it.
 
@@ -123,12 +144,12 @@ def process_visualized_results(image: np.ndarray, plate: PossiblePlate) -> np.nd
     return interface.write_lp_chars_on_image(
         interface.write_lp_frame_on_image(image, plate), plate
     )
-# end process_visualized_results
+# end write_results_on_image
 
-def none_thread_visualization(
+def non_thread_visualization(
         image: np.ndarray, plate: PossiblePlate, delay: Optional[int] = 0,
         destination: Optional[Union[str, bool]] = False
-) -> None:
+) -> np.ndarray:
     """
     Writes the license plate data on the image to visualize it.
 
@@ -147,7 +168,7 @@ def none_thread_visualization(
     )
 
     return image
-# end none_thread_visualization
+# end non_thread_visualization
 
 def visualize_results(
         image: np.ndarray, plate: PossiblePlate, delay: Optional[int] = 5,
@@ -164,7 +185,7 @@ def visualize_results(
     :return: The image object.
     """
 
-    return threading.Thread(
+    threading.Thread(
         target=lambda: none_thread_visualization(
             image=image, delay=delay, plate=plate, destination=destination
         )
@@ -174,7 +195,7 @@ def visualize_results(
 def visualized_lpr_from_image(
         image: np.ndarray, delay: Optional[int] = 5,
         destination: Optional[Union[str, bool]] = False
-) -> list:
+) -> List[str]:
     """
     Writes the license plate data on the image to visualize it.
 
@@ -185,21 +206,21 @@ def visualized_lpr_from_image(
     :return: The image object.
     """
 
-    possible_plates_lst = read_lp_from_image(image, sort=False)
-    plate_obj = possible_plates_lst[0]
+    possible_plates = get_lp_from_image(image, sort=False)
+    plate = possible_plates[0]
 
     visualize_results(
-        image=image, plate=plate_obj, delay=delay,
+        image=image, plate=plate, delay=delay,
         destination=destination
     )
 
-    return [plate.chars for plate in possible_plates_lst]
+    return [plate.chars for plate in possible_plates]
 # end visualized_lpr_from_image
 
 def visualized_lpr_from_file(
         source: str, delay: Optional[int] = 5,
         destination: Optional[Union[str, bool]] = False
-) -> list:
+) -> List[str]:
     """
     Writes the license plate data on the image to visualize it.
 
@@ -220,7 +241,7 @@ def license_plate_recognition(
         source: Optional[str] = None, image: Optional[np.ndarray] = None,
         show: Optional[bool] = True, delay: Optional[int] = 5,
         destination: Optional[Union[str, bool]] = False
-) -> list:
+) -> str:
     """
     Writes the license plate data on the image to visualize it.
 
