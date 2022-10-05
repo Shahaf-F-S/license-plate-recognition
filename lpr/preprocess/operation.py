@@ -3,7 +3,7 @@
 import cv2
 import numpy as np
 
-from ..definition import Dimensions
+from lpr.definition import Dimensions
 
 class Preprocess:
     """a class to run the preprocessing og the original image before running the function and."""
@@ -24,8 +24,9 @@ class Preprocess:
         )
 
         return cv2.adaptiveThreshold(
-            img_blurred, 255.0, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV,
-            Dimensions.ADAPTIVE_THRESH_BLOCK_SIZE, Dimensions.ADAPTIVE_THRESH_WEIGHT
+            img_blurred, 255.0, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv2.THRESH_BINARY_INV, Dimensions.ADAPTIVE_THRESH_BLOCK_SIZE,
+            Dimensions.ADAPTIVE_THRESH_WEIGHT
         )
     # end preprocess
 

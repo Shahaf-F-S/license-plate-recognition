@@ -7,7 +7,6 @@ import cv2
 class PossibleChar:
     """A possible char class"""
 
-    # defines the initial settings for variables values
     def __init__(self, contour: int):
         """
         Defines the class attributes.
@@ -23,7 +22,9 @@ class PossibleChar:
             self.bounding_rect_width, self.bounding_rect_height
         ) = self.bounding_rect
 
-        self.bounding_rect_area = self.bounding_rect_width * self.bounding_rect_height
+        self.bounding_rect_area = (
+            self.bounding_rect_width * self.bounding_rect_height
+        )
 
         self.center_x = (
             self.bounding_rect_x + self.bounding_rect_x +

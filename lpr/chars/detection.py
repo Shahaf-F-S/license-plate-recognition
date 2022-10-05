@@ -7,16 +7,16 @@ import os
 import cv2
 import numpy as np
 
-from ..preprocess import Preprocess
-from ..chars import PossibleChar
-from ..definition import AreasDimensions, Colors
-from ..plates import PossiblePlate
+from lpr.preprocess import Preprocess
+from lpr.chars import PossibleChar
+from lpr.definition import AreasDimensions, Colors
+from lpr.plates import PossiblePlate
 
 k_nearest = cv2.ml.KNearest_create()
 
 def load_train_knn(
         flattened: Optional[str] = None, classifications: Optional[str] = None
-) -> bool:
+) -> cv2.ml.KNearest:
     """
     Loads the training data.
 
@@ -41,10 +41,15 @@ def load_train_knn(
     npa_classifications = Preprocess.load_file(file=classifications)
     npa_flattened_images = Preprocess.load_file(file=flattened)
 
-    npa_classifications = npa_classifications.reshape((npa_classifications.size, 1))
+    npa_classifications = npa_classifications.reshape(
+        (npa_classifications.size, 1)
+    )
 
     k_nearest.setDefaultK(1)
-    k_nearest.train(npa_flattened_images, cv2.ml.ROW_SAMPLE, npa_classifications)
+    k_nearest.train(
+        npa_flattened_images, cv2.ml.ROW_SAMPLE,
+        npa_classifications
+    )
 
     return k_nearest
 # end load_knn_data_and_train_knn
@@ -358,7 +363,7 @@ def recognize_chars_in_plate(
     :return: The list of matching chars.
     """
 
-    chars_str = ""
+    chars = ""
 
     height, width = image.shape
 
@@ -408,8 +413,8 @@ def recognize_chars_in_plate(
             npa_roi_resized, k=1
         )
 
-        chars_str += str(chr(int(npa_results[0][0])))
+        chars += str(chr(int(npa_results[0][0])))
     # end for
 
-    return chars_str
+    return chars
 # end recognize_chars_in_plate

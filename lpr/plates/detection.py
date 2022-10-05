@@ -6,11 +6,11 @@ from typing import List
 import numpy as np
 import cv2
 
-from ..preprocess import Preprocess
-from ..chars import detection, PossibleChar
-from ..plates import PossiblePlate
+from lpr.preprocess import Preprocess
+from lpr.chars import detection, PossibleChar
+from lpr.plates import PossiblePlate
 
-def detect_plates_in_scene(image: np.array) -> list:
+def detect_plates_in_scene(image: np.array) -> List[PossiblePlate]:
     """
     Operates the preprocessing of the image before the search for the lp
 
@@ -40,7 +40,7 @@ def detect_plates_in_scene(image: np.array) -> list:
     return possible_plates
 # end detect_plates_in_scene
 
-def find_possible_chars_in_scene(image: np.array) -> list:
+def find_possible_chars_in_scene(image: np.array) -> List[PossibleChar]:
     """
     Operates the preprocessing of the image before the search for the lp
 

@@ -2,14 +2,14 @@
 
 import threading
 import os
-from typing import Optional, Union
+from typing import Optional, Union, List
 
 import cv2
 import numpy as np
 
-from . import interface
-from .chars import detect_chars_in_plates, load_train_knn
-from .plates import detect_plates_in_scene, PossiblePlate
+from lpr import interface
+from lpr.chars import detect_chars_in_plates, load_train_knn
+from lpr.plates import detect_plates_in_scene, PossiblePlate
 
 initialized = False
 
@@ -72,7 +72,7 @@ def configure_image_file_data(source: str, image: np.ndarray) -> np.ndarray:
     # end if
 # end configure_image_file_data
 
-def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[str]:
+def get_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[PossiblePlate]:
     """
     Reads the license plate from the image data.
 
@@ -83,30 +83,7 @@ def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[s
     """
 
     possible_plates = detect_chars_in_plates(detect_plates_in_scene(image))
-    
-    if sort:
-        possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
-    # end if
 
-    if len(possible_plates) == 0:
-        return [""]
-    # end if
-
-    return [plate.chars for plate in possible_plates]
-# end read_lp_from_image
-
-def get_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[str]:
-    """
-    Reads the license plate from the image data.
-
-    :param image: The image object.
-    :param sort: The value to return the best match for a license plate
-
-    :return: The image object.
-    """
-
-    possible_plates = detect_chars_in_plates(detect_plates_in_scene(image))
-    
     if sort:
         possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
     # end if
@@ -117,6 +94,21 @@ def get_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[st
 
     return possible_plates
 # end get_lp_from_image
+
+def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[str]:
+    """
+    Reads the license plate from the image data.
+
+    :param image: The image object.
+    :param sort: The value to return the best match for a license plate
+
+    :return: The image object.
+    """
+
+    possible_plates = get_lp_from_image(image=image, sort=sort)
+
+    return [plate.chars for plate in possible_plates]
+# end read_lp_from_image
 
 def read_lp_from_file(source: str, sort: Optional[bool] = True) -> List[str]:
     """
@@ -161,7 +153,7 @@ def non_thread_visualization(
     :return: The image object.
     """
 
-    image = process_visualized_results(image=image, plate=plate)
+    image = write_results_on_image(image=image, plate=plate)
 
     interface.create_image_window(
         image, destination=destination, delay=delay
@@ -186,7 +178,7 @@ def visualize_results(
     """
 
     threading.Thread(
-        target=lambda: none_thread_visualization(
+        target=lambda: non_thread_visualization(
             image=image, delay=delay, plate=plate, destination=destination
         )
     ).start()
@@ -324,7 +316,7 @@ class LPR:
         :return: The results license plate list.
         """
 
-        self.possible_plates = read_lp_from_image(image=self.image, sort=False)
+        self.possible_plates = get_lp_from_image(image=self.image, sort=False)
         self.plate = self.possible_plates[0]
         self.license_plate = self.plate.chars
 
@@ -348,13 +340,17 @@ class LPR:
     def process_visualized_results(self) -> None:
         """Visualizes the results"""
 
-        self.processed_image = process_visualized_results(
+        self.processed_image = write_results_on_image(
             image=self.image, plate=self.plate
         )
     # end process_visualized_results
 
-    def none_thread_visualization(self) -> None:
-        """Visualizes the results"""
+    def non_thread_visualization(self) -> np.ndarray:
+        """
+        Visualizes the results
+
+        :returns: The image object.
+        """
 
         self.process_visualized_results()
 
@@ -370,11 +366,11 @@ class LPR:
         """Visualizes the results."""
 
         return threading.Thread(
-            target=self.none_thread_visualization
+            target=self.non_thread_visualization
         ).start()
     # end visualize_results
 
-    def save_visualize_results(self, destination: Optional[Union[str, bool]] = False) -> None:
+    def save_visualized_results(self, destination: Optional[Union[str, bool]] = False) -> None:
         """
         Visualizes the results.
 
@@ -390,5 +386,5 @@ class LPR:
         # end if
 
         return cv2.imwrite(destination, self.processed_image)
-    # end save_visualize_results
+    # end save_visualized_results
 # end LPR
