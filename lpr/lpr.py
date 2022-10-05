@@ -82,18 +82,18 @@ def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> list:
     :return: The image object.
     """
 
-    possible_plates_lst = detect_chars_in_plates(detect_plates_in_scene(image))
-    possible_plates_lst.sort(key=lambda plate: len(plate.chars), reverse=True)
+    possible_plates = detect_chars_in_plates(detect_plates_in_scene(image))
+    possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
 
-    if len(possible_plates_lst) == 0:
-        possible_plates_lst = [PossiblePlate()]
+    if len(possible_plates) == 0:
+        possible_plates = [PossiblePlate()]
     # end if
 
     if sort:
-        return [plate.chars for plate in possible_plates_lst]
+        return [plate.chars for plate in possible_plates]
 
     else:
-        return possible_plates_lst
+        return possible_plates
     # end if
 # end get_license_plate
 
