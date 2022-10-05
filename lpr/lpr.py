@@ -1,4 +1,4 @@
-# test.py
+# lpr.py
 
 import threading
 import os
