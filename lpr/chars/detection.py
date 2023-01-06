@@ -11,10 +11,11 @@ from lpr.preprocess import Preprocess
 from lpr.chars import PossibleChar
 from lpr.definition import AreasDimensions, Colors
 from lpr.plates import PossiblePlate
+from lpr.base import dataset
 
 k_nearest = cv2.ml.KNearest_create()
 
-def load_train_knn(
+def load_model(
         flattened: Optional[str] = None, classifications: Optional[str] = None
 ) -> cv2.ml.KNearest:
     """
@@ -26,16 +27,14 @@ def load_train_knn(
     :return: The k nearest neighbour model.
     """
 
-    dir_path = os.path.dirname(os.path.abspath(__file__))
-    dir_name = dir_path.split("\\")[-1]
-    location = dir_path.replace(dir_name, '')
+    location = dataset()
 
     if flattened is None or not os.path.exists(flattened):
-        flattened = f"{location}\\dataset\\flattened_images.txt"
+        flattened = f"{location}\\flattened_images.txt"
     # end if
 
     if classifications is None or not os.path.exists(classifications):
-        classifications = f"{location}\\dataset\\classifications.txt"
+        classifications = f"{location}\\classifications.txt"
     # end if
 
     npa_classifications = Preprocess.load_file(file=classifications)
@@ -52,7 +51,7 @@ def load_train_knn(
     )
 
     return k_nearest
-# end load_knn_data_and_train_knn
+# end load_model
 
 def detect_chars_in_plates(possible_plates: List[PossiblePlate]) -> List[PossiblePlate]:
     """

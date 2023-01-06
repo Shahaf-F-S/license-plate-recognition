@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 from lpr import interface
-from lpr.chars import detect_chars_in_plates, load_train_knn
+from lpr.chars import detect_chars_in_plates, load_model
 from lpr.plates import detect_plates_in_scene, PossiblePlate
 
 initialized = False
@@ -28,7 +28,7 @@ def initialize_lpr_model(
     global initialized, model
 
     if not initialized:
-        model = load_train_knn(
+        model = load_model(
             flattened=flattened, classifications=classifications
         )
 
@@ -261,7 +261,27 @@ def license_plate_recognition(
 model = initialize_lpr_model()
 
 class LPR:
-    """A class to represent the process of license plate recognition."""
+    """
+    A class to represent the process of license plate recognition.
+
+    This class can be used to create a License-Plate-Recognition pipeline.
+    This class cen be used for the detection of license plates in an image,
+    as well as reading the characters on the license plate.
+
+    The constractor parameters:
+
+    - source:
+        A path to a source image file with a license plate to detect and read.
+
+    - image:
+        A numpy array to contain the data of an image to process.
+
+    - delay:
+        The delay in seconds. to hold and display window before closing it.
+
+    - destination:
+        The destination path in which to save the processed license plate image.
+    """
 
     def __init__(
             self, source: Optional[str] = None, image: Optional[np.ndarray] = None,

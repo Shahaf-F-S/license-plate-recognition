@@ -1,40 +1,61 @@
 # setup.py
 
-from setuptools import setup
+import codecs
+
+with codecs.open('build.py', 'r') as build_file:
+    build_source = build_file.read()
+
+source = dict()
+
+exec(build_source, source)
+
+setup = source['setup']
 
 def main() -> None:
-    """Runs the function to distribute the module."""
-
-    name = 'lpr'
-    version = '1.3.1'
-    license = 'MIT'
-    author = "Shahaf Frank-Shapir"
-    author_email = 'shahaffrs@gmail.com'
-    description = "A module powered by Machine-Learning algorithms designed to detect,\n" \
-                  "recognize and read license plates from car pictures. The module is\n" \
-                  "flexible and equipped with objects and functions to make the process\n" \
-                  "of LPR easy and fast. The program creates an artificial k nearest\n" \
-                  "neighbour model that detects and reads licensee plate from a car image."
-    long_description = open('README.txt', "r").read()
-    url = 'https://github.com/Shahaf-F-S/license-plate-recognition'
-
-    packages = [
-        'lpr', 'lpr.chars', 'lpr.definition',
-        'lpr.interface', 'lpr.plates', 'lpr.preprocess'
-    ]
-    install_requires = ["opencv-python==4.3.0.36"]
-
-    package_data = {"lpr": ['dataset/*.txt']}
+    """Runs the function to distribute the package."""
 
     setup(
-        name=name, version=version, description=description,
-        license=license, packages=packages, author=author,
-        author_email=author_email, package_data=package_data, url=url,
-        install_requires=install_requires, long_description=long_description
+        package="lpr",
+        project="pyproject.toml",
+        exclude=[
+            "__pycache__",
+            "*.pyc"
+        ],
+        include=[
+            "lpr/source/dataset/",
+            "test.py"
+        ],
+        requirements="requirements.txt",
+        dev_requirements="requirements-dev.txt",
+        name='license-plate-recognition',
+        version='0.0.0',
+        description=(
+            "A module powered by Machine-Learning algorithms "
+            "designed to detect, recognize and read license "
+            "plates from car pictures. The module is flexible "
+            "and equipped with objects and functions to make the "
+            "process of LPR easy and fast. The program creates an "
+            "artificial k nearest neighbour model that detects "
+            "and reads licensee plate from a car image."
+        ),
+        license='MIT',
+        author="Shahaf Frank-Shapir",
+        author_email='shahaffrs@gmail.com',
+        url='https://github.com/Shahaf-F-S/license-plate-recognition',
+        classifiers=[
+            "Intended Audience :: Developers",
+            "License :: OSI Approved :: MIT License",
+            "Programming Language :: Python",
+            "Programming Language :: Python :: 3",
+            "Programming Language :: Python :: 3.8",
+            "Programming Language :: Python :: 3.9",
+            "Programming Language :: Python :: 3.10",
+            "Programming Language :: Python :: 3.11",
+            "Operating System :: OS Independent"
+        ]
     )
 # end main
 
-if __name__ == "__main__":  # if the file is executed:
-    # runs the section when the file is executed
-    main()  # calls the main function to run the setup
+if __name__ == "__main__":
+    main()
 # end if
