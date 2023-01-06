@@ -193,7 +193,7 @@ def main(
     :param show: The value to show the documentation.
     """
 
-    generate_md(location, destination=destination, reload=reload)
+    # generate_md(location, destination=destination, reload=reload)
     generate_html(location, destination=destination, reload=reload, show=show)
 # end main
 
