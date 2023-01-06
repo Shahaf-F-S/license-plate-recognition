@@ -1,4 +1,3 @@
 # __init__.py
 
-# imports the class to visualize results
-from .visualize import write_lp_frame_on_image, write_lp_chars_on_image, create_image_window
+from lpr.interface.visualize import *

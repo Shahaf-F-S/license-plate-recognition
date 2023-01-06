@@ -4,6 +4,10 @@ import math
 
 import cv2
 
+__all__ = [
+    "PossibleChar"
+]
+
 class PossibleChar:
     """A possible char class"""
 

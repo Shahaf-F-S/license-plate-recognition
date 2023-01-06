@@ -1,5 +1,9 @@
 # definition.py
 
+__all__ = [
+    "PossiblePlate"
+]
+
 class PossiblePlate:
     """The class to represent a possible plate"""
 

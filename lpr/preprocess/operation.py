@@ -5,6 +5,10 @@ import numpy as np
 
 from lpr.definition import Dimensions
 
+__all__ = [
+    "Preprocess"
+]
+
 class Preprocess:
     """a class to run the preprocessing og the original image before running the function and."""
 

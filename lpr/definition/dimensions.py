@@ -1,5 +1,10 @@
 # dimensions.py
 
+__all__ = [
+    "AreasDimensions",
+    "Dimensions"
+]
+
 class AreasDimensions:
     """Defines the dimensions"""
 

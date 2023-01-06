@@ -7,8 +7,14 @@ import warnings
 import numpy as np
 import cv2
 
-from ..definition import Colors
-from ..plates import PossiblePlate
+from lpr.definition import Colors
+from lpr.plates import PossiblePlate
+
+__all__ = [
+    "write_lp_frame_on_image",
+    "write_lp_chars_on_image",
+    "create_image_window"
+]
 
 def get_scale_percent(scaler: float, origin_width: int) -> float:
     """

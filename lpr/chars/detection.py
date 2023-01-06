@@ -15,6 +15,14 @@ from lpr.base import dataset, root
 
 k_nearest = cv2.ml.KNearest_create()
 
+__all__ = [
+    "load_model",
+    "detect_chars_in_plates",
+    "check_possible_char",
+    "matching_chars_lists_lst",
+    "distance_between_chars"
+]
+
 def load_model(
         flattened: Optional[str] = None, classifications: Optional[str] = None
 ) -> cv2.ml.KNearest:
@@ -33,14 +41,10 @@ def load_model(
 
     if (flattened is None) or (not os.path.exists(flattened)):
         flattened = f"{location}\\flattened_images.txt"
-
-        print(flattened, os.path.exists(flattened))
     # end if
 
     if (classifications is None) or (not os.path.exists(classifications)):
         classifications = f"{location}\\classifications.txt"
-
-        print(classifications, os.path.exists(classifications))
     # end if
 
     npa_classifications = Preprocess.load_file(file=classifications)

@@ -1,5 +1,9 @@
 # colors.py
 
+__all__ = [
+    "Colors"
+]
+
 class Colors:
     """Independents class the does not require an init method"""
 

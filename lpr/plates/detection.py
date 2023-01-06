@@ -10,6 +10,10 @@ from lpr.preprocess import Preprocess
 from lpr.chars import detection, PossibleChar
 from lpr.plates import PossiblePlate
 
+__all__ = [
+    "detect_plates_in_scene"
+]
+
 def detect_plates_in_scene(image: np.array) -> List[PossiblePlate]:
     """
     Operates the preprocessing of the image before the search for the lp
@@ -70,6 +74,7 @@ def find_possible_chars_in_scene(image: np.array) -> List[PossibleChar]:
     return possible_chars
 # end find_possible_chars_in_scene
 
+# noinspection PyShadowingNames
 def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> PossiblePlate:
     """
     Operates the preprocessing of the image before the search for the lp
