@@ -6,3 +6,5 @@
 /license_plate_recognition.egg-info/
 *.zip
 *.gz
+/pyproject.toml
+/MANIFEST.in

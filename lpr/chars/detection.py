@@ -11,7 +11,7 @@ from lpr.preprocess import Preprocess
 from lpr.chars import PossibleChar
 from lpr.definition import AreasDimensions, Colors
 from lpr.plates import PossiblePlate
-from lpr.base import dataset
+from lpr.base import dataset, root
 
 k_nearest = cv2.ml.KNearest_create()
 
@@ -29,12 +29,18 @@ def load_model(
 
     location = dataset()
 
-    if flattened is None or not os.path.exists(flattened):
+    location = location.replace(os.path.split(root())[0] + "\\", "")
+
+    if (flattened is None) or (not os.path.exists(flattened)):
         flattened = f"{location}\\flattened_images.txt"
+
+        print(flattened, os.path.exists(flattened))
     # end if
 
-    if classifications is None or not os.path.exists(classifications):
+    if (classifications is None) or (not os.path.exists(classifications)):
         classifications = f"{location}\\classifications.txt"
+
+        print(classifications, os.path.exists(classifications))
     # end if
 
     npa_classifications = Preprocess.load_file(file=classifications)

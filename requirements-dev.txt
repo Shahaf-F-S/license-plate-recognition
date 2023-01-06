@@ -2,3 +2,5 @@ pytest
 pdoc3
 
 opencv-python==4.5.3.56
+
+opencv-python==4.6.0.66

@@ -7,7 +7,7 @@ def main() -> None:
 
     lpr = LPR(source="car.jpg")
 
-    lpr.read_lp_from_image()
+    print(lpr.read_lp_from_image())
 # end main
 
 if __name__ == "__main__":
