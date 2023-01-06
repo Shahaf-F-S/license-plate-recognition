@@ -11,7 +11,7 @@ from lpr.preprocess import Preprocess
 from lpr.chars import PossibleChar
 from lpr.definition import AreasDimensions, Colors
 from lpr.plates import PossiblePlate
-from lpr.base import dataset, root
+from lpr.base import dataset
 
 k_nearest = cv2.ml.KNearest_create()
 
@@ -36,8 +36,6 @@ def load_model(
     """
 
     location = dataset()
-
-    location = location.replace(os.path.split(root())[0] + "\\", "")
 
     if (flattened is None) or (not os.path.exists(flattened)):
         flattened = f"{location}\\flattened_images.txt"
