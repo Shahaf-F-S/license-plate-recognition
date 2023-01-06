@@ -43,7 +43,7 @@ def get_scale_percent(scaler: float, origin_width: int) -> float:
 # end get_scale_percent
 
 def create_image_window(
-        image: np.array, delay: Optional[int] = 5,
+        image: np.array, delay: Optional[int] = 0,
         destination: Optional[Union[str, bool]] = False
 ) -> None:
     """
@@ -58,13 +58,11 @@ def create_image_window(
         cv2.imwrite(destination, image)
     # end in
 
-    cv2.destroyWindow("Image Original Scene")
-
     orig_height = image.shape[1]
     orig_width = image.shape[0]
 
-    width = int(orig_height * get_scale_percent(0, orig_width) / 40)
-    height = int(orig_width * get_scale_percent(0, orig_width) / 40)
+    width = int(orig_height * get_scale_percent(0, orig_width) / 100)
+    height = int(orig_width * get_scale_percent(0, orig_width) / 100)
 
     resized = cv2.resize(
         image, (width, height), interpolation=cv2.INTER_AREA
@@ -91,7 +89,7 @@ def write_lp_frame_on_image(
 
     warnings.filterwarnings("ignore")
 
-    p2f_rect_points = cv2.boxPoints(plate.location)
+    p2f_rect_points = cv2.boxPoints(plate.location).astype(int)
 
     cv2.line(image, tuple(p2f_rect_points[0]), tuple(p2f_rect_points[1]), color, 2)
     cv2.line(image, tuple(p2f_rect_points[1]), tuple(p2f_rect_points[2]), color, 2)

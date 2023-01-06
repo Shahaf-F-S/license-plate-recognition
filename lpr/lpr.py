@@ -7,7 +7,10 @@ from typing import Optional, Union, List
 import cv2
 import numpy as np
 
-from lpr import interface
+from lpr.interface import (
+    write_lp_chars_on_image, write_lp_frame_on_image,
+    create_image_window
+)
 from lpr.chars import detect_chars_in_plates, load_model
 from lpr.plates import detect_plates_in_scene, PossiblePlate
 
@@ -151,8 +154,8 @@ def write_results_on_image(image: np.ndarray, plate: PossiblePlate) -> np.ndarra
     :return: The image object.
     """
 
-    return interface.write_lp_chars_on_image(
-        interface.write_lp_frame_on_image(image, plate), plate
+    return write_lp_chars_on_image(
+        write_lp_frame_on_image(image, plate), plate
     )
 # end write_results_on_image
 
@@ -173,7 +176,7 @@ def non_thread_visualization(
 
     image = write_results_on_image(image=image, plate=plate)
 
-    interface.create_image_window(
+    create_image_window(
         image, destination=destination, delay=delay
     )
 
@@ -303,7 +306,7 @@ class LPR:
 
     def __init__(
             self, source: Optional[str] = None, image: Optional[np.ndarray] = None,
-            delay: Optional[int] = 5, destination: Optional[Union[str, bool]] = None
+            delay: Optional[int] = 0, destination: Optional[Union[str, bool]] = None
     ) -> None:
         """
         Writes the license plate data on the image to visualize it.
@@ -392,7 +395,7 @@ class LPR:
 
         self.process_visualized_results()
 
-        interface.create_image_window(
+        create_image_window(
             self.processed_image, destination=self.destination,
             delay=self.delay
         )
