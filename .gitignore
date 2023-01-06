@@ -8,3 +8,4 @@
 *.gz
 /pyproject.toml
 /MANIFEST.in
+/specs/

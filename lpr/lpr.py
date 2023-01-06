@@ -13,6 +13,24 @@ from lpr.plates import detect_plates_in_scene, PossiblePlate
 
 initialized = False
 
+__all__ = [
+    "initialized",
+    "model",
+    "initialize_lpr_model",
+    "read_lp_from_image",
+    "license_plate_recognition",
+    "visualized_lpr_from_file",
+    "read_lp_from_file",
+    "get_lp_from_image",
+    "visualized_lpr_from_image",
+    "write_results_on_image",
+    "non_thread_visualization",
+    "visualize_results",
+    "configure_image_file_data",
+    "read_image_file",
+    "LPR"
+]
+
 def initialize_lpr_model(
         flattened: Optional[str] = None, classifications: Optional[str] = None
 ) -> cv2.ml.KNearest:
