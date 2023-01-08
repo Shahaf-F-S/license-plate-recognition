@@ -304,9 +304,11 @@ class LPR:
         The destination path in which to save the processed license plate image.
     """
 
+    DELAY = 0
+
     def __init__(
             self, source: Optional[str] = None, image: Optional[np.ndarray] = None,
-            delay: Optional[int] = 0, destination: Optional[Union[str, bool]] = None
+            delay: Optional[int] = None, destination: Optional[Union[str, bool]] = None
     ) -> None:
         """
         Writes the license plate data on the image to visualize it.
@@ -318,6 +320,10 @@ class LPR:
 
         :return: The image object.
         """
+
+        if delay is None:
+            delay = self.DELAY
+        # end if
 
         self.source = source
         self.destination = destination
@@ -386,29 +392,45 @@ class LPR:
         )
     # end process_visualized_results
 
-    def non_thread_visualization(self) -> np.ndarray:
+    def non_thread_visualization(self, delay: Optional[int] = None) -> np.ndarray:
         """
-        Visualizes the results
+        Visualizes the results.
+
+        :param delay: The amount of seconds to keep the window on the screen.
 
         :returns: The image object.
         """
+
+        if delay is None:
+            delay = self.delay
+        # end if
 
         self.process_visualized_results()
 
         create_image_window(
             self.processed_image, destination=self.destination,
-            delay=self.delay
+            delay=delay
         )
 
         return self.processed_image
     # end none_thread_visualization
 
-    def visualize_results(self) -> None:
-        """Visualizes the results."""
+    def visualize_results(self, delay: Optional[int] = None) -> np.ndarray:
+        """
+        Visualizes the results.
 
-        return threading.Thread(
-            target=self.non_thread_visualization
+        :param delay: The amount of seconds to keep the window on the screen.
+        """
+
+        threading.Thread(
+            target=self.non_thread_visualization, args=(delay,)
         ).start()
+
+        while self.processed_image is not None:
+            pass
+        # end while
+
+        return self.processed_image
     # end visualize_results
 
     def save_visualized_results(self, destination: Optional[Union[str, bool]] = False) -> None:
