@@ -23,6 +23,7 @@ def main() -> None:
         ],
         include=[
             "lpr/source/dataset/",
+            "lpr/source/tesseract/",
             "test.py"
         ],
         requirements="requirements.txt",

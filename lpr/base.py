@@ -23,7 +23,8 @@ __all__ = [
     "validate_requirement",
     "retrieve_name",
     "documentation",
-    "document"
+    "document",
+    "tesseract"
 ]
 
 def root() -> str:
@@ -71,6 +72,16 @@ def dataset() -> str:
 
     return str(Path(source()) / Path("dataset"))
 # end dataset
+
+def tesseract() -> str:
+    """
+    Returns the root of the source program.
+
+    :return: The path to the source.
+    """
+
+    return str(Path(source()) / Path("tesseract"))
+# end tesseract
 
 def terminate_thread(thread: threading.Thread) -> None:
     """
