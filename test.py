@@ -8,18 +8,16 @@ from lpr import LPR
 def main() -> None:
     """Tests the program."""
 
-    for file in ["car.jpg", "car.png"]:
-        lpr = LPR(source=file)
-
-        print(lpr.read_lp_from_image())
-
-        lpr.non_thread_visualization(delay=0)
-        lpr.save_visualized_results(
-            destination=f"detected_{file}"
-        )
-    # end for
-
     source = "images\\1.jpg"
+
+    lpr = LPR(source=source)
+
+    print(lpr.read_lp_from_image())
+
+    lpr.non_thread_visualization(delay=0)
+    lpr.save_visualized_results(
+        destination=f"detected_{source}"
+    )
 
     image = cv2.imread(source)
 

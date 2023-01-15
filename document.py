@@ -198,5 +198,5 @@ def main(
 # end main
 
 if __name__ == "__main__":
-    main(location="lpr", reload=True, show=True)
+    main(location="lpr", reload=True, show=False)
 # end if

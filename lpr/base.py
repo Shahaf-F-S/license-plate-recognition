@@ -141,7 +141,7 @@ def validate_requirement(
     :param name: The name of the package.
     :param path: The path to the package.
     :param version: The version to install.
-    :param quiet: The value to show the installation process.
+    :param quiet: The value to show the installation process_thresh.
     """
 
     if version is None:

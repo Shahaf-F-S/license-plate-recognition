@@ -205,7 +205,7 @@ class ContentFileSpecs:
         self.lines_count = len(self.content.split("\n"))
         self.words_count = len(self.content.replace("\n", "").split())
         self.characters_count = len(self.content.replace(" ", ""))
-    # end process
+    # end process_thresh
 # end ContentFileSpecs
 
 class CodeFileSpecs:
@@ -243,7 +243,7 @@ class CodeFileSpecs:
         self.comment_lines_count = self.content_lines_count - self.code_lines_count
         self.words_count = len(self.code.replace("\n", "").split())
         self.characters_count = len(self.code.replace(" ", ""))
-    # end process
+    # end process_thresh
 # end CodeFileSpecs
 
 class ProjectSpecs:
@@ -465,7 +465,7 @@ class ProjectInspection:
             self.total_comment_lines_count +
             self.total_content_lines_count
         )
-    # end process
+    # end process_thresh
 # end ProjectInspection
 
 def inspect_project(

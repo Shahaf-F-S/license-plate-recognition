@@ -18,6 +18,13 @@ __all__ = [
 ]
 
 def order_points(points: np.ndarray) -> np.ndarray:
+    """
+    Orders the points of the plate.
+
+    :param points: The points of the plate.
+
+    :return: The license plate points.
+    """
 
     rect = np.zeros((4, 2), dtype="float32")
 
@@ -33,6 +40,14 @@ def order_points(points: np.ndarray) -> np.ndarray:
 # end order_points
 
 def transform_points(image: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """
+    Transforms the points of the plate.
+
+    :param image: The image to process_thresh.
+    :param points: The points of the plate.
+
+    :return: The license plate points.
+    """
 
     rect = order_points(points)
     (tl, tr, br, bl) = rect
@@ -60,6 +75,14 @@ def transform_points(image: np.ndarray, points: np.ndarray) -> np.ndarray:
 def adjust_image(
         image: np.ndarray, percentage: Optional[int] = 10
 ) -> Tuple[np.ndarray, float, float]:
+    """
+    Adjusts the contrast and brightness of the image.
+
+    :param image: The image.
+    :param percentage: The change percentage.
+
+    :return: The adjusted image.
+    """
 
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
@@ -90,6 +113,13 @@ def adjust_image(
 # end adjust_image
 
 def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
+    """
+    Detects the plates in the image.
+
+    :param image: The image to process_thresh.
+
+    :return: The images and their plates.
+    """
 
     img = image.copy()
     input_height = image.shape[0]
@@ -191,7 +221,14 @@ def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
     return image, crops
 # end detect
 
-def process(image: np.ndarray) -> np.ndarray:
+def process_thresh(image: np.ndarray) -> np.ndarray:
+    """
+    Processes the thresh of the image.
+
+    :param image: The image.
+
+    :return: The thresh of the image.
+    """
 
     adjusted, a, b = adjust_image(image)
 
@@ -202,9 +239,16 @@ def process(image: np.ndarray) -> np.ndarray:
     )
 
     return thresh
-# end process
+# end process_thresh
 
-def clean_lp(lp):
+def clean_lp(lp: str) -> str:
+    """
+    Cleans the license plate string from special characters.
+
+    :param lp: The license plate string.
+
+    :return: The cleaned license plate string.
+    """
 
     special_characters = [
         ',', '.', '"', ':', ')', '(', '-', '!', '?',
@@ -236,6 +280,13 @@ def run_tesseract(
         destination: Union[str, Path],
         scripts: Optional[Union[str, Path]] = None
 ) -> None:
+    """
+    Runs the tesseract command.
+
+    :param source: The source image file.
+    :param destination: The destination license plate text file.
+    :param scripts: The path to the tesseract scripts.
+    """
 
     if scripts is None:
         scripts = tesseract()
@@ -251,13 +302,21 @@ def run_tesseract(
 def tesseract_lp_from_image(
         image: np.ndarray, scripts: Optional[Union[str, Path]] = None
 ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+    """
+    Processes and extracts all the license plates from an image, and returns the plate images and texts.
+
+    :param image: The image object to process.
+    :param scripts: The path to the tesseract scripts.
+
+    :return: The plate images and texts.
+    """
 
     detection, crops = detect(image)
 
     plates = {}
 
     for crop in crops:
-        crop = process(crop)
+        crop = process_thresh(crop)
 
         image_temp = tempfile.TemporaryFile(suffix=".jpg").name
         lp_temp = tempfile.TemporaryFile(suffix=".txt").name

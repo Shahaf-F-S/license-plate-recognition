@@ -35,7 +35,7 @@ def main() -> None:
             "designed to detect, recognize and read license "
             "plates from car pictures. The module is flexible "
             "and equipped with objects and functions to make the "
-            "process of LPR easy and fast. The program creates an "
+            "process_thresh of LPR easy and fast. The program creates an "
             "artificial k nearest neighbour model that detects "
             "and reads licensee plate from a car image."
         ),

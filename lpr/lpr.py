@@ -283,7 +283,7 @@ model = initialize_lpr_model()
 
 class LPR:
     """
-    A class to represent the process of license plate recognition.
+    A class to represent the process_thresh of license plate recognition.
 
     This class can be used to create a License-Plate-Recognition pipeline.
     This class cen be used for the detection of license plates in an image,
@@ -295,7 +295,7 @@ class LPR:
         A path to a source image file with a license plate to detect and read.
 
     - image:
-        A numpy array to contain the data of an image to process.
+        A numpy array to contain the data of an image to process_thresh.
 
     - delay:
         The delay in seconds. to hold and display window before closing it.
