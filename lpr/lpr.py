@@ -35,7 +35,8 @@ __all__ = [
 ]
 
 def initialize_lpr_model(
-        flattened: Optional[str] = None, classifications: Optional[str] = None
+        flattened: Optional[str] = None,
+        classifications: Optional[str] = None
 ) -> cv2.ml.KNearest:
     """
     Creates the model with the data files.
@@ -160,7 +161,9 @@ def write_results_on_image(image: np.ndarray, plate: PossiblePlate) -> np.ndarra
 # end write_results_on_image
 
 def non_thread_visualization(
-        image: np.ndarray, plate: PossiblePlate, delay: Optional[int] = 0,
+        image: np.ndarray,
+        plate: PossiblePlate,
+        delay: Optional[int] = 0,
         destination: Optional[Union[str, bool]] = False
 ) -> np.ndarray:
     """
@@ -184,7 +187,9 @@ def non_thread_visualization(
 # end non_thread_visualization
 
 def visualize_results(
-        image: np.ndarray, plate: PossiblePlate, delay: Optional[int] = 5,
+        image: np.ndarray,
+        plate: PossiblePlate,
+        delay: Optional[int] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> None:
     """
@@ -206,7 +211,8 @@ def visualize_results(
 # end visualize_results
 
 def visualized_lpr_from_image(
-        image: np.ndarray, delay: Optional[int] = 5,
+        image: np.ndarray,
+        delay: Optional[int] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> List[str]:
     """
@@ -231,7 +237,8 @@ def visualized_lpr_from_image(
 # end visualized_lpr_from_image
 
 def visualized_lpr_from_file(
-        source: str, delay: Optional[int] = 5,
+        source: str,
+        delay: Optional[int] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> List[str]:
     """
@@ -251,8 +258,10 @@ def visualized_lpr_from_file(
 # end visualized_lpr_from_file
 
 def license_plate_recognition(
-        source: Optional[str] = None, image: Optional[np.ndarray] = None,
-        show: Optional[bool] = True, delay: Optional[int] = 5,
+        source: Optional[str] = None,
+        image: Optional[np.ndarray] = None,
+        show: Optional[bool] = True,
+        delay: Optional[int] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> str:
     """
@@ -307,8 +316,11 @@ class LPR:
     DELAY = 0
 
     def __init__(
-            self, source: Optional[str] = None, image: Optional[np.ndarray] = None,
-            delay: Optional[int] = None, destination: Optional[Union[str, bool]] = None
+            self,
+            source: Optional[str] = None,
+            image: Optional[np.ndarray] = None,
+            delay: Optional[int] = None,
+            destination: Optional[Union[str, bool]] = None
     ) -> None:
         """
         Writes the license plate data on the image to visualize it.

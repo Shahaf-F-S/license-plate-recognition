@@ -24,7 +24,8 @@ __all__ = [
 ]
 
 def load_model(
-        flattened: Optional[str] = None, classifications: Optional[str] = None
+        flattened: Optional[str] = None,
+        classifications: Optional[str] = None
 ) -> cv2.ml.KNearest:
     """
     Loads the training data.

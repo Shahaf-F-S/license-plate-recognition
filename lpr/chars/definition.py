@@ -2,6 +2,7 @@
 
 import math
 
+import numpy as np
 import cv2
 
 __all__ = [
@@ -11,7 +12,7 @@ __all__ = [
 class PossibleChar:
     """A possible char class"""
 
-    def __init__(self, contour: int):
+    def __init__(self, contour: np.ndarray) -> None:
         """
         Defines the class attributes.
 

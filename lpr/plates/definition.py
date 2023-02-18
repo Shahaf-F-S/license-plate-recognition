@@ -7,7 +7,7 @@ __all__ = [
 class PossiblePlate:
     """The class to represent a possible plate"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Creates the possible class attributes"""
 
         self.plate = None
