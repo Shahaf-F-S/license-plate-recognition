@@ -85,8 +85,6 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
     :returns possible_chars_lst: The list of possible chars in the license plate.
     """
 
-    possible_plate = PossiblePlate()
-
     matching_chars.sort(
         key=lambda matching_char: matching_char.center_x
     )
@@ -132,7 +130,7 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
     correction_angle_in_rad = math.asin(opposite / hypotenuse)
     correction_angle_in_deg = correction_angle_in_rad * (180.0 / math.pi)
 
-    possible_plate.location = (
+    location = (
         tuple(pt_plate_center), (plate_width, plate_height),
         correction_angle_in_deg
     )
@@ -147,7 +145,5 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
         img_rotated, (plate_width, plate_height), tuple(pt_plate_center)
     )
 
-    possible_plate.plate = img_cropped
-
-    return possible_plate
+    return PossiblePlate(plate=img_cropped, location=location)
 # end extract_plate

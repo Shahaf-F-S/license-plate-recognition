@@ -1,6 +1,7 @@
 # visualize.py
 
 import os
+import datetime as dt
 from typing import Optional, Union, Tuple
 import warnings
 
@@ -43,7 +44,8 @@ def get_scale_percent(scaler: float, origin_width: int) -> float:
 # end get_scale_percent
 
 def create_image_window(
-        image: np.array, delay: Optional[int] = 0,
+        image: np.array,
+        delay: Optional[Union[int, float, dt.timedelta]] = 0,
         destination: Optional[Union[str, bool]] = False
 ) -> None:
     """
@@ -53,6 +55,10 @@ def create_image_window(
     :param delay: The amount of seconds to keep the window on the screen.
     :param destination: The value to save the image ina file and the file path
     """
+
+    if isinstance(delay, dt.timedelta):
+        delay = delay.total_seconds()
+    # end if
 
     if destination and os.path.exists(destination):
         cv2.imwrite(destination, image)
@@ -74,7 +80,8 @@ def create_image_window(
 # end create_image_window
 
 def write_lp_frame_on_image(
-        image: np.array, plate: PossiblePlate,
+        image: np.array,
+        plate: PossiblePlate,
         color: Optional[Tuple[int, int, int]] = Colors.GREEN
 ) -> np.ndarray:
     """
@@ -122,7 +129,8 @@ def find_center_y_plate_coordinate(
 # end find_center_y_plate_coordinate
 
 def write_lp_chars_on_image(
-        image: np.array, plate: PossiblePlate,
+        image: np.array,
+        plate: PossiblePlate,
         color: Optional[Tuple[int, int, int]] = Colors.GREEN
 ) -> np.ndarray:
     """

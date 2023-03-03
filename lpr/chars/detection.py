@@ -358,7 +358,8 @@ def remove_inner_overlapping_chars(matching_chars: List[PossibleChar]) -> List[P
 # end remove_inner_overlapping_chars
 
 def recognize_chars_in_plate(
-        image: np.array, matching_chars: List[PossibleChar],
+        image: np.array,
+        matching_chars: List[PossibleChar],
         color: Optional[Tuple[int, int, int]] = Colors.GREEN
 ) -> str:
     """

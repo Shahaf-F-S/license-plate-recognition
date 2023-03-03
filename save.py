@@ -1,7 +1,5 @@
 # save.py
 
-import threading
-
 from lpr.base import suppress, run_silent_command
 
 from specs import main as specs
@@ -16,10 +14,8 @@ def main() -> None:
     ]
 
     for command in commands:
-        thread = threading.Thread(target=command)
-
         with suppress():
-            thread.start()
+            command()
         # end executor
     # end for
 # end main

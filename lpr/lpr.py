@@ -1,6 +1,7 @@
 # lpr.py
 
 import threading
+import datetime as dt
 import os
 from typing import Optional, Union, List
 
@@ -94,7 +95,9 @@ def configure_image_file_data(source: str, image: np.ndarray) -> np.ndarray:
     # end if
 # end configure_image_file_data
 
-def get_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[PossiblePlate]:
+def get_lp_from_image(
+        image: np.ndarray, sort: Optional[bool] = True
+) -> List[PossiblePlate]:
     """
     Reads the license plate from the image data.
 
@@ -163,7 +166,7 @@ def write_results_on_image(image: np.ndarray, plate: PossiblePlate) -> np.ndarra
 def non_thread_visualization(
         image: np.ndarray,
         plate: PossiblePlate,
-        delay: Optional[int] = 0,
+        delay: Optional[Union[int, float, dt.timedelta]] = 0,
         destination: Optional[Union[str, bool]] = False
 ) -> np.ndarray:
     """
@@ -189,7 +192,7 @@ def non_thread_visualization(
 def visualize_results(
         image: np.ndarray,
         plate: PossiblePlate,
-        delay: Optional[int] = 5,
+        delay: Optional[Union[int, float, dt.timedelta]] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> None:
     """
@@ -212,7 +215,7 @@ def visualize_results(
 
 def visualized_lpr_from_image(
         image: np.ndarray,
-        delay: Optional[int] = 5,
+        delay: Optional[Union[int, float, dt.timedelta]] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> List[str]:
     """
@@ -238,7 +241,7 @@ def visualized_lpr_from_image(
 
 def visualized_lpr_from_file(
         source: str,
-        delay: Optional[int] = 5,
+        delay: Optional[Union[int, float, dt.timedelta]] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> List[str]:
     """
@@ -261,7 +264,7 @@ def license_plate_recognition(
         source: Optional[str] = None,
         image: Optional[np.ndarray] = None,
         show: Optional[bool] = True,
-        delay: Optional[int] = 5,
+        delay: Optional[Union[int, float, dt.timedelta]] = 5,
         destination: Optional[Union[str, bool]] = False
 ) -> str:
     """
@@ -404,7 +407,9 @@ class LPR:
         )
     # end process_visualized_results
 
-    def non_thread_visualization(self, delay: Optional[int] = None) -> np.ndarray:
+    def non_thread_visualization(
+            self, delay: Optional[Union[int, float, dt.timedelta]] = None
+    ) -> np.ndarray:
         """
         Visualizes the results.
 
@@ -427,7 +432,9 @@ class LPR:
         return self.processed_image
     # end none_thread_visualization
 
-    def visualize_results(self, delay: Optional[int] = None) -> np.ndarray:
+    def visualize_results(
+            self, delay: Optional[Union[int, float, dt.timedelta]] = None
+    ) -> np.ndarray:
         """
         Visualizes the results.
 
@@ -445,7 +452,9 @@ class LPR:
         return self.processed_image
     # end visualize_results
 
-    def save_visualized_results(self, destination: Optional[Union[str, bool]] = False) -> None:
+    def save_visualized_results(
+            self, destination: Optional[Union[str, bool]] = False
+    ) -> None:
         """
         Visualizes the results.
 
