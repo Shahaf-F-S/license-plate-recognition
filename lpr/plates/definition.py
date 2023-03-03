@@ -13,6 +13,7 @@ class PossiblePlate:
 
     def __init__(
             self,
+            image: Optional[np.ndarray] = None,
             plate: Optional[np.ndarray] = None,
             thresh: Optional[np.ndarray] = None,
             location: Optional[Tuple[Tuple[int, int], Tuple[int, int], float]] = None,
@@ -21,12 +22,21 @@ class PossiblePlate:
         """
         Creates the possible class attributes.
 
-        :param plate: The plate image.
+        :param plate: The vehicle-image.
+        :param plate: The plate-image.
         :param thresh: The thresh-image.
         :param location: The location of the plate in the source image.
         :param chars: The characters on the plate.
         """
 
+        if (plate is None) and (image is not None) and (location is not None):
+            plate = image[
+                np.min(location[:, 1]):np.max(location[:, 1]),
+                np.min(location[:, 0]):np.max(location[:, 0])
+            ]
+        # end if
+
+        self.image = image
         self.plate = plate
         self.thresh = thresh
         self.location = location

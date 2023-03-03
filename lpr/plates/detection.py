@@ -130,10 +130,13 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
     correction_angle_in_rad = math.asin(opposite / hypotenuse)
     correction_angle_in_deg = correction_angle_in_rad * (180.0 / math.pi)
 
-    location = (
-        tuple(pt_plate_center), (plate_width, plate_height),
-        correction_angle_in_deg
-    )
+    location = cv2.boxPoints(
+        (
+            tuple(pt_plate_center),
+            (plate_width, plate_height),
+            correction_angle_in_deg
+        )
+    ).astype(int)
 
     rotation_matrix = cv2.getRotationMatrix2D(
         tuple(pt_plate_center), correction_angle_in_deg, 1.0

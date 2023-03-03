@@ -2,7 +2,6 @@
 
 import cv2
 
-from lpr.tesseract import tesseract_lp_from_image
 from lpr import LPR
 
 def main() -> None:
@@ -10,25 +9,25 @@ def main() -> None:
 
     source = "images\\1.jpg"
 
-    lpr = LPR(source=source)
+    default_lpr = LPR(source=source)
 
-    print("default:", lpr.read_lp_from_image())
+    for lp in default_lpr.read_lp_from_image():
+        print("default:", lp)
+    # end if
 
-    lpr.non_thread_visualization(delay=0)
-    lpr.save_visualized_results(
-        destination=f"detected_{source}"
-    )
+    cv2.imshow("default detection", default_lpr.processed_image)
+    cv2.moveWindow("default detection", 650, 75)
 
-    image = cv2.imread(source)
+    cv2.waitKey(0)
 
-    plates, detection = tesseract_lp_from_image(image=image)
+    tesseract_lpr = LPR(source=source)
 
-    for lp in plates:
+    for lp in tesseract_lpr.read_lp_from_image(tesseract=True):
         print("tesseract:", lp)
     # end if
 
-    cv2.imshow("detection", detection)
-    cv2.moveWindow("detection", 650, 75)
+    cv2.imshow("tesseract detection", tesseract_lpr.processed_image)
+    cv2.moveWindow("tesseract detection", 650, 75)
 
     cv2.waitKey(0)
 # end main

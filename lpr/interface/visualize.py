@@ -96,12 +96,10 @@ def write_lp_frame_on_image(
 
     warnings.filterwarnings("ignore")
 
-    p2f_rect_points = cv2.boxPoints(plate.location).astype(int)
-
-    cv2.line(image, tuple(p2f_rect_points[0]), tuple(p2f_rect_points[1]), color, 2)
-    cv2.line(image, tuple(p2f_rect_points[1]), tuple(p2f_rect_points[2]), color, 2)
-    cv2.line(image, tuple(p2f_rect_points[2]), tuple(p2f_rect_points[3]), color, 2)
-    cv2.line(image, tuple(p2f_rect_points[3]), tuple(p2f_rect_points[0]), color, 2)
+    cv2.line(image, tuple(plate.location[0]), tuple(plate.location[1]), color, 2)
+    cv2.line(image, tuple(plate.location[1]), tuple(plate.location[2]), color, 2)
+    cv2.line(image, tuple(plate.location[2]), tuple(plate.location[3]), color, 2)
+    cv2.line(image, tuple(plate.location[3]), tuple(plate.location[0]), color, 2)
 
     return image
 # end write_license_plate_result_on_image
@@ -143,7 +141,6 @@ def write_lp_chars_on_image(
     :return: Returns the processed image.
     """
 
-    scene_height, scene_width, scene_num_channels = image.shape
     plate_height, plate_width, plate_num_channels = plate.plate.shape
 
     font_face = cv2.FONT_HERSHEY_SIMPLEX
@@ -151,29 +148,9 @@ def write_lp_chars_on_image(
     font_scale = float(plate_height) / 30.0
     font_thickness = int(round(font_scale * 1.5))
 
-    text_size_width, text_size_height = cv2.getTextSize(
-        plate.chars, font_face, font_scale, font_thickness
-    )[0]
-
-    (
-        (plate_center_x, plate_center_y),
-        (plate_width, plate_height), flt_correction_angle_in_deg
-    ) = plate.location
-
-    plate_center_x = int(plate_center_x)
-    plate_center_y = int(plate_center_y)
-    pt_center_of_text_area_x = int(plate_center_x)
-
-    pt_center_of_text_area_y = find_center_y_plate_coordinate(
-        plate_center_y, scene_height, plate_height
-    )
-
-    pt_lower_left_text_origin_x = int(pt_center_of_text_area_x - (text_size_width / 2))
-    pt_lower_left_text_origin_y = int(pt_center_of_text_area_y + (text_size_height / 2))
-
     cv2.putText(
         image, plate.chars,
-        (pt_lower_left_text_origin_x, pt_lower_left_text_origin_y),
+        (plate.location[1][0], plate.location[1][1] - 5),
         font_face, font_scale, color, font_thickness
     )
 

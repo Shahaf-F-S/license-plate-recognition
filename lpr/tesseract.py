@@ -2,7 +2,7 @@
 
 import os
 from typing import (
-    Optional, Union, Dict, Tuple, List
+    Optional, Union, Tuple, List
 )
 from pathlib import Path
 import tempfile
@@ -12,6 +12,7 @@ import numpy as np
 
 from lpr.base import tesseract, run_silent_command
 from lpr.definition.colors import Colors
+from lpr.plates import PossiblePlate
 
 __all__ = [
     "tesseract_lp_from_image"
@@ -112,7 +113,7 @@ def adjust_image(
     return auto_result, alpha, beta
 # end adjust_image
 
-def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
+def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray], List[np.ndarray]]:
     """
     Detects the plates in the image.
 
@@ -139,6 +140,7 @@ def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
     )
 
     crops = []
+    locations = []
 
     for cnt in contours:
         x, y, w, h = cv2.boundingRect(cnt)
@@ -211,6 +213,8 @@ def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
                         warped = transform_points(img, pts)
                         crops.append(warped)
 
+                        locations.append(box)
+
                         cv2.drawContours(image, [box], 0, Colors.GREEN, 2)
                     # end if
                 # end if
@@ -218,7 +222,7 @@ def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
         # end if
     # end for
 
-    return image, crops
+    return image, crops, locations
 # end detect
 
 def process_thresh(image: np.ndarray) -> np.ndarray:
@@ -301,7 +305,7 @@ def run_tesseract(
 
 def tesseract_lp_from_image(
         image: np.ndarray, scripts: Optional[Union[str, Path]] = None
-) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+) -> List[PossiblePlate]:
     """
     Processes and extracts all the license plates from an image, and returns the plate images and texts.
 
@@ -311,17 +315,17 @@ def tesseract_lp_from_image(
     :return: The plate images and texts.
     """
 
-    detection, crops = detect(image)
+    detection, crops, locations = detect(image)
 
-    plates = {}
+    plates = []
 
-    for crop in crops:
-        crop = process_thresh(crop)
+    for crop, location in zip(crops, locations):
+        thresh = process_thresh(crop)
 
         image_temp = tempfile.TemporaryFile(suffix=".jpg").name
         lp_temp = tempfile.TemporaryFile(suffix=".txt").name
 
-        cv2.imwrite(image_temp, crop)
+        cv2.imwrite(image_temp, thresh)
 
         run_tesseract(
             source=image_temp,
@@ -359,8 +363,12 @@ def tesseract_lp_from_image(
                 pass
         # end while
 
-        plates[lp] = crop
+        plates.append(
+            PossiblePlate(
+                image=image, thresh=thresh, location=location, chars=lp
+            )
+        )
     # end for
 
-    return plates, detection
+    return plates
 # end tesseract_lp_from_image

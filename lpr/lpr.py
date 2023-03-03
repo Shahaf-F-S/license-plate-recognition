@@ -14,6 +14,7 @@ from lpr.interface import (
 )
 from lpr.chars import detect_chars_in_plates, load_model
 from lpr.plates import detect_plates_in_scene, PossiblePlate
+from lpr.tesseract import tesseract_lp_from_image
 
 initialized = False
 
@@ -21,7 +22,6 @@ __all__ = [
     "initialized",
     "model",
     "initialize_lpr_model",
-    "read_lp_from_image",
     "license_plate_recognition",
     "visualized_lpr_from_file",
     "read_lp_from_file",
@@ -96,21 +96,26 @@ def configure_image_file_data(source: str, image: np.ndarray) -> np.ndarray:
 # end configure_image_file_data
 
 def get_lp_from_image(
-        image: np.ndarray, sort: Optional[bool] = True
+        image: np.ndarray, tesseract: Optional[bool] = False
 ) -> List[PossiblePlate]:
     """
     Reads the license plate from the image data.
 
     :param image: The image object.
-    :param sort: The value to return the best match for a license plate
+    :param tesseract: The value to run the process  with tesseract.
 
     :return: The image object.
     """
 
-    possible_plates = detect_chars_in_plates(detect_plates_in_scene(image))
+    if tesseract:
+        possible_plates = tesseract_lp_from_image(image=image)
 
-    if sort:
+    else:
+        possible_plates = detect_chars_in_plates(detect_plates_in_scene(image))
+
         possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
+
+        possible_plates = possible_plates[:1]
     # end if
 
     if len(possible_plates) == 0:
@@ -120,32 +125,17 @@ def get_lp_from_image(
     return possible_plates
 # end get_lp_from_image
 
-def read_lp_from_image(image: np.ndarray, sort: Optional[bool] = True) -> List[str]:
-    """
-    Reads the license plate from the image data.
-
-    :param image: The image object.
-    :param sort: The value to return the best match for a license plate
-
-    :return: The image object.
-    """
-
-    possible_plates = get_lp_from_image(image=image, sort=sort)
-
-    return [plate.chars for plate in possible_plates]
-# end read_lp_from_image
-
-def read_lp_from_file(source: str, sort: Optional[bool] = True) -> List[str]:
+def read_lp_from_file(source: str, tesseract: Optional[bool] = False) -> List[PossiblePlate]:
     """
     Reads the license plate from the image data.
 
     :param source: The file to read the image data from.
-    :param sort: The value to return the best match for a license plate
+    :param tesseract: The value to run the process  with tesseract.
 
     :return: The image object.
     """
 
-    return read_lp_from_image(read_image_file(source), sort=sort)
+    return get_lp_from_image(read_image_file(source), tesseract=tesseract)
 # end read_lp_from_file
 
 def write_results_on_image(image: np.ndarray, plate: PossiblePlate) -> np.ndarray:
@@ -208,7 +198,8 @@ def visualize_results(
 
     threading.Thread(
         target=lambda: non_thread_visualization(
-            image=image, delay=delay, plate=plate, destination=destination
+            image=image, delay=delay,
+            plate=plate, destination=destination
         )
     ).start()
 # end visualize_results
@@ -216,19 +207,21 @@ def visualize_results(
 def visualized_lpr_from_image(
         image: np.ndarray,
         delay: Optional[Union[int, float, dt.timedelta]] = 5,
-        destination: Optional[Union[str, bool]] = False
-) -> List[str]:
+        destination: Optional[Union[str, bool]] = False,
+        tesseract: Optional[bool] = False
+) -> List[PossiblePlate]:
     """
     Writes the license plate data on the image to visualize it.
 
     :param image: The image object.
     :param delay: The amount of seconds to keep the window on the screen.
     :param destination: The value to save the image ina file and the file path
+    :param tesseract: The value to run the process  with tesseract.
 
     :return: The image object.
     """
 
-    possible_plates = get_lp_from_image(image, sort=False)
+    possible_plates = get_lp_from_image(image, tesseract=tesseract)
     plate = possible_plates[0]
 
     visualize_results(
@@ -236,14 +229,14 @@ def visualized_lpr_from_image(
         destination=destination
     )
 
-    return [plate.chars for plate in possible_plates]
+    return possible_plates
 # end visualized_lpr_from_image
 
 def visualized_lpr_from_file(
         source: str,
         delay: Optional[Union[int, float, dt.timedelta]] = 5,
         destination: Optional[Union[str, bool]] = False
-) -> List[str]:
+) -> List[PossiblePlate]:
     """
     Writes the license plate data on the image to visualize it.
 
@@ -266,7 +259,7 @@ def license_plate_recognition(
         show: Optional[bool] = True,
         delay: Optional[Union[int, float, dt.timedelta]] = 5,
         destination: Optional[Union[str, bool]] = False
-) -> str:
+) -> List[PossiblePlate]:
     """
     Writes the license plate data on the image to visualize it.
 
@@ -284,10 +277,10 @@ def license_plate_recognition(
     if show:
         return visualized_lpr_from_image(
             image=image, delay=delay, destination=destination
-        )[0]
+        )
 
     else:
-        return read_lp_from_image(image=image)[0]
+        return get_lp_from_image(image=image)
     # end if
 # end license_plate_recognition
 
@@ -348,10 +341,8 @@ class LPR:
         self.image = image
 
         self.processed_image = None
-        self.license_plate = None
-        self.plate = None
 
-        self.possible_plates = []
+        self.plates = []
 
         self.image = self.read_image_file()
 
@@ -371,21 +362,25 @@ class LPR:
         # end if
     # end read_image_file
 
-    def read_lp_from_image(self) -> str:
+    def read_lp_from_image(self, tesseract: Optional[bool] = False) -> List[PossiblePlate]:
         """
         Main function of the license plate recognition module
+
+        :param tesseract: The value to run the process  with tesseract.
 
         :return: The results license plate list.
         """
 
-        self.possible_plates = get_lp_from_image(image=self.image, sort=False)
-        self.plate = self.possible_plates[0]
-        self.license_plate = self.plate.chars
+        self.plates = get_lp_from_image(
+            image=self.image, tesseract=tesseract
+        )
 
-        return self.license_plate
+        self.process_visualized_results()
+
+        return self.plates
     # end read_lp_from_image
 
-    def read_lp_from_file(self, source: str) -> str:
+    def read_lp_from_file(self, source: str) -> List[PossiblePlate]:
         """
         Main function of the license plate recognition module
 
@@ -402,9 +397,15 @@ class LPR:
     def process_visualized_results(self) -> None:
         """Visualizes the results"""
 
-        self.processed_image = write_results_on_image(
-            image=self.image, plate=self.plate
-        )
+        for plate in self.plates:
+            self.processed_image = write_results_on_image(
+                image=(
+                    self.image if (self.processed_image is None)
+                    else self.processed_image
+                ),
+                plate=plate
+            )
+        # end for
     # end process_visualized_results
 
     def non_thread_visualization(
