@@ -454,7 +454,7 @@ class LPR:
     # end visualize_results
 
     def save_visualized_results(
-            self, destination: Optional[Union[str, bool]] = False
+            self, destination: Optional[Union[str, bool]] = None
     ) -> None:
         """
         Visualizes the results.
@@ -462,13 +462,18 @@ class LPR:
         :param destination: The file to read the image data from.
         """
 
-        if destination is None and self.destination is not None:
+        if (destination is None) and (self.destination is not None):
             destination = self.destination
+
+        elif destination is None:
+            raise ValueError(f"destination path is not defined.")
         # end if
 
         if self.processed_image is None:
             self.process_visualized_results()
         # end if
+
+        os.makedirs(os.path.split(destination)[0], exist_ok=True)
 
         return cv2.imwrite(destination, self.processed_image)
     # end save_visualized_results

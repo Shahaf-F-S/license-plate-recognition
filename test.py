@@ -1,5 +1,8 @@
 # test.py
 
+import os
+import pickle
+
 import cv2
 
 from lpr import LPR
@@ -9,25 +12,27 @@ def main() -> None:
 
     source = "images\\1.jpg"
 
-    default_lpr = LPR(source=source)
-
-    for lp in default_lpr.read_lp_from_image():
-        print("default:", lp)
-    # end if
-
-    cv2.imshow("default detection", default_lpr.processed_image)
-    cv2.moveWindow("default detection", 650, 75)
-
-    cv2.waitKey(0)
-
     tesseract_lpr = LPR(source=source)
 
-    for lp in tesseract_lpr.read_lp_from_image(tesseract=True):
-        print("tesseract:", lp)
+    tesseract_lpr.read_lp_from_image(tesseract=True)
+
+    for lp in tesseract_lpr.plates:
+        print("license plate:", lp.chars)
     # end if
 
-    cv2.imshow("tesseract detection", tesseract_lpr.processed_image)
-    cv2.moveWindow("tesseract detection", 650, 75)
+    cv2.imshow("detection", tesseract_lpr.processed_image)
+    cv2.moveWindow("detection", 650, 75)
+
+    file_name: str = os.path.split(source)[-1]
+    name, extension = file_name.split(".")
+
+    tesseract_lpr.save_visualized_results(
+        destination=f"processed/{name}/detected.{extension}"
+    )
+
+    with open(f"processed/{name}/plates.pkl", "wb") as file:
+        pickle.dump(tesseract_lpr.plates, file)
+    # end open
 
     cv2.waitKey(0)
 # end main

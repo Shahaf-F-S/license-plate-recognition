@@ -145,8 +145,8 @@ def write_lp_chars_on_image(
 
     font_face = cv2.FONT_HERSHEY_SIMPLEX
 
-    font_scale = float(plate_height) / 30.0
-    font_thickness = int(round(font_scale * 1.5))
+    font_scale = float(plate_height) / 45.0
+    font_thickness = int(round(font_scale * 2.5))
 
     cv2.putText(
         image, plate.chars,
