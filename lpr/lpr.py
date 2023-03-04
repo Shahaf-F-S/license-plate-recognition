@@ -375,6 +375,16 @@ class LPR:
             image=self.image, tesseract=tesseract
         )
 
+        if all([plate.location is None for plate in self.plates]):
+            self.plates = get_lp_from_image(
+                image=self.image, tesseract=not tesseract
+            )
+        # end if
+
+        if all([plate.location is None for plate in self.plates]):
+            self.plates.clear()
+        # end if
+
         self.process_visualized_results()
 
         return self.plates
@@ -396,6 +406,10 @@ class LPR:
 
     def process_visualized_results(self) -> None:
         """Visualizes the results"""
+
+        if (self.image is None) and (self.processed_image is None):
+            raise ValueError("No image found.")
+        # end if
 
         for plate in self.plates:
             self.processed_image = write_results_on_image(
