@@ -26,10 +26,20 @@ def main() -> None:
         tesseract_lpr.read_lp_from_image(tesseract=True)
 
         for lp in tesseract_lpr.plates:
-            print("license plate:", lp.chars)
+            print(f"license plate ({source}\\{file_name}): {lp.chars}")
         # end if
 
-        cv2.imshow("detection", tesseract_lpr.processed_image)
+        image = tesseract_lpr.processed_image
+
+        ratio = int(image.shape[0]) / int(image.shape[1])
+        length = 700
+
+        image = cv2.resize(
+            image, dsize=(length, int(ratio * length)),
+            interpolation=cv2.INTER_CUBIC
+        )
+
+        cv2.imshow("detection", image)
         cv2.moveWindow("detection", 650, 75)
 
         tesseract_lpr.save_visualized_results(
