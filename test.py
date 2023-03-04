@@ -10,7 +10,7 @@ from lpr import LPR
 def main() -> None:
     """Tests the program."""
 
-    source = "images\\1.jpg"
+    source = "images\\2.jpg"
 
     tesseract_lpr = LPR(source=source)
 
