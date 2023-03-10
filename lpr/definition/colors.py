@@ -1,10 +1,12 @@
 # colors.py
 
+from represent import BaseModel
+
 __all__ = [
     "Colors"
 ]
 
-class Colors:
+class Colors(BaseModel):
     """Independents class the does not require an init method"""
 
     BLACK = (0.0, 0.0, 0.0)

@@ -1,11 +1,13 @@
 # dimensions.py
 
+from represent import BaseModel
+
 __all__ = [
     "AreasDimensions",
     "Dimensions"
 ]
 
-class AreasDimensions:
+class AreasDimensions(BaseModel):
     """Defines the dimensions"""
 
     MIN_PIXEL_WIDTH = 2
@@ -26,7 +28,7 @@ class AreasDimensions:
     MIN_CONTOUR_AREA = 100
 # end AreasDimensions
 
-class Dimensions:
+class Dimensions(BaseModel):
     """Defines the dimensions"""
 
     GAUSSIAN_SMOOTH_FILTER_SIZE = (5, 5)

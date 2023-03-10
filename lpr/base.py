@@ -26,7 +26,8 @@ __all__ = [
     "document",
     "tesseract",
     "activate_virtualenv_command",
-    "virtualenv_interpreter_location"
+    "virtualenv_interpreter_location",
+    "dependencies"
 ]
 
 def root() -> str:
@@ -64,6 +65,16 @@ def source() -> str:
 
     return str(Path(root()) / Path("source"))
 # end source
+
+def dependencies() -> str:
+    """
+    Returns the root of the source program.
+
+    :return: The path to the source.
+    """
+
+    return str(Path(source()) / Path("dependencies"))
+# end dependencies
 
 def dataset() -> str:
     """

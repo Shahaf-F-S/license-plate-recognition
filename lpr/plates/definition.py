@@ -4,12 +4,16 @@ from typing import Tuple, Optional
 
 import numpy as np
 
+from represent import BaseModel, Modifiers
+
 __all__ = [
     "PossiblePlate"
 ]
 
-class PossiblePlate:
+class PossiblePlate(BaseModel):
     """The class to represent a possible plate"""
+
+    modifiers = Modifiers(excluded=["image", "modifiers", "thresh"])
 
     def __init__(
             self,

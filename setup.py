@@ -24,6 +24,7 @@ def main() -> None:
         include=[
             "lpr/source/dataset/",
             "lpr/source/tesseract/",
+            "lpr/source/dependencies/",
             "test.py"
         ],
         requirements="requirements.txt",

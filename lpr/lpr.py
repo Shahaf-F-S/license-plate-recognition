@@ -8,6 +8,8 @@ from typing import Optional, Union, List
 import cv2
 import numpy as np
 
+from represent import BaseModel
+
 from lpr.interface import (
     write_lp_chars_on_image, write_lp_frame_on_image,
     create_image_window
@@ -286,7 +288,7 @@ def license_plate_recognition(
 
 model = initialize_lpr_model()
 
-class LPR:
+class LPR(BaseModel):
     """
     A class to represent the process_thresh of license plate recognition.
 
