@@ -1,6 +1,5 @@
 # visualize.py
 
-import os
 import datetime as dt
 from typing import Optional, Union, Tuple
 import warnings
@@ -12,9 +11,10 @@ from lpr.definition import Colors
 from lpr.plates import PossiblePlate
 
 __all__ = [
-    "write_lp_frame_on_image",
-    "write_lp_chars_on_image",
-    "create_image_window"
+    "write_plate_frame",
+    "write_plate_chars",
+    "create_image_window",
+    "resize_image"
 ]
 
 def get_scale_percent(scaler: float, origin_width: int) -> float:
@@ -43,43 +43,101 @@ def get_scale_percent(scaler: float, origin_width: int) -> float:
     return scaler
 # end get_scale_percent
 
+def resize_image(
+        image: np.array,
+        width: Optional[int] = None,
+        height: Optional[int] = None
+) -> np.ndarray:
+    """
+    Creates the image window.
+
+    :param image: The original image object.
+    :param width: The width of the window.
+    :param height: The height of the window.
+    """
+
+    interpolation = cv2.INTER_CUBIC
+
+    ratio = int(image.shape[0]) / int(image.shape[1])
+
+    if (width is not None) and (height is None):
+        height = int(ratio * width)
+
+    elif (height is not None) and (width is None):
+        width = int(ratio * height)
+
+    elif (height is not None) and (width is not None):
+        image = cv2.resize(
+            image, dsize=(width, height),
+            interpolation=cv2.INTER_CUBIC
+        )
+
+    else:
+        orig_height = image.shape[1]
+        orig_width = image.shape[0]
+
+        width = int(orig_height * get_scale_percent(0, orig_width) / 100)
+        height = int(orig_width * get_scale_percent(0, orig_width) / 100)
+
+        interpolation = cv2.INTER_AREA
+    # end if
+
+    return cv2.resize(
+        image, (width, height), interpolation=interpolation
+    )
+# end resize_image
+
 def create_image_window(
         image: np.array,
-        delay: Optional[Union[int, float, dt.timedelta]] = 0,
-        destination: Optional[Union[str, bool]] = False
+        title: Optional[str] = None,
+        width: Optional[int] = None,
+        height: Optional[int] = None,
+        x: Optional[int] = None,
+        y: Optional[int] = None,
+        delay: Optional[Union[int, float, dt.timedelta]] = None,
 ) -> None:
     """
     Creates the image window.
 
     :param image: The original image object.
+    :param title: The title of the window.
     :param delay: The amount of seconds to keep the window on the screen.
-    :param destination: The value to save the image ina file and the file path
+    :param width: The width of the window.
+    :param height: The height of the window.
+    :param x: The x position of the window.
+    :param y: The y position of the window.
     """
+
+    if title is None:
+        title = "detection"
+    # end if
+
+    if x is None:
+        x = 650
+    # end if
+
+    if y is None:
+        y = 50
+    # end if
+
+    if delay is None:
+        delay = 0
+    # end if
 
     if isinstance(delay, dt.timedelta):
         delay = delay.total_seconds()
     # end if
 
-    if destination and os.path.exists(destination):
-        cv2.imwrite(destination, image)
-    # end in
-
-    orig_height = image.shape[1]
-    orig_width = image.shape[0]
-
-    width = int(orig_height * get_scale_percent(0, orig_width) / 100)
-    height = int(orig_width * get_scale_percent(0, orig_width) / 100)
-
-    resized = cv2.resize(
-        image, (width, height), interpolation=cv2.INTER_AREA
+    resized = resize_image(
+        image=image, width=width, height=height
     )
 
-    cv2.imshow("Resized image", resized)
-    cv2.moveWindow("Resized image", 650, 75)
+    cv2.imshow(title, resized)
+    cv2.moveWindow(title, x, y)
     cv2.waitKey(delay * 1000)
 # end create_image_window
 
-def write_lp_frame_on_image(
+def write_plate_frame(
         image: np.array,
         plate: PossiblePlate,
         color: Optional[Tuple[int, int, int]] = Colors.GREEN
@@ -96,37 +154,29 @@ def write_lp_frame_on_image(
 
     warnings.filterwarnings("ignore")
 
-    cv2.line(image, tuple(plate.location[0]), tuple(plate.location[1]), color, 2)
-    cv2.line(image, tuple(plate.location[1]), tuple(plate.location[2]), color, 2)
-    cv2.line(image, tuple(plate.location[2]), tuple(plate.location[3]), color, 2)
-    cv2.line(image, tuple(plate.location[3]), tuple(plate.location[0]), color, 2)
+    cv2.line(
+        image, tuple(plate.location[0]),
+        tuple(plate.location[1]), color, 2
+    )
+    cv2.line(
+        image, tuple(plate.location[1]),
+        tuple(plate.location[2]), color, 2
+    )
+    cv2.line(
+        image, tuple(plate.location[2]),
+        tuple(plate.location[3]), color, 2
+    )
+    cv2.line(
+        image, tuple(plate.location[3]),
+        tuple(plate.location[0]), color, 2
+    )
+
+    warnings.resetwarnings()
 
     return image
 # end write_license_plate_result_on_image
 
-def find_center_y_plate_coordinate(
-        plate_y_center: int, scene_height: int, plate_height: int
-) -> int:
-    """
-    Finds the coordinates to center the rectangle.
-
-    :param plate_y_center: The dimension of the y plate.
-    :param scene_height: The height of the image.
-    :param plate_height: The height of the plate.
-
-    :return: Returns the scaling value.
-    """
-
-    return (
-        int(round(plate_y_center)) +
-        (
-            (- 1 if plate_y_center >= (scene_height * 0.75) else 1) *
-            int(round(plate_height * 1.6))
-        )
-    )
-# end find_center_y_plate_coordinate
-
-def write_lp_chars_on_image(
+def write_plate_chars(
         image: np.array,
         plate: PossiblePlate,
         color: Optional[Tuple[int, int, int]] = Colors.GREEN

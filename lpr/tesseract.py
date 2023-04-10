@@ -208,7 +208,7 @@ def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray], List[np.nda
                     if 20 > chars > 4:
                         rect = cv2.minAreaRect(cnt)
                         box = cv2.boxPoints(rect)
-                        box = np.int0(box)
+                        box = np.intp(box)
                         pts = np.array(box)
                         warped = transform_points(img, pts)
                         crops.append(warped)
@@ -322,8 +322,13 @@ def tesseract_lp_from_image(
     for crop, location in zip(crops, locations):
         thresh = process_thresh(crop)
 
-        image_temp = tempfile.TemporaryFile(suffix=".jpg").name
-        lp_temp = tempfile.TemporaryFile(suffix=".txt").name
+        with tempfile.TemporaryFile(suffix=".jpg") as file:
+            image_temp = file.name
+        # end TemporaryFile
+
+        with tempfile.TemporaryFile(suffix=".txt") as file:
+            lp_temp = file.name
+        # end TemporaryFile
 
         cv2.imwrite(image_temp, thresh)
 

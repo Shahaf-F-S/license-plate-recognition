@@ -5,7 +5,7 @@ import pickle
 
 import cv2
 
-from lpr import LPR
+from lpr import LPR, save_image_file
 
 def main() -> None:
     """Tests the program."""
@@ -23,31 +23,21 @@ def main() -> None:
 
         tesseract_lpr = LPR(source=f"{source}\\{file_name}")
 
-        tesseract_lpr.read_lp_from_image(tesseract=True)
+        tesseract_lpr.read_license_plates(tesseract=True)
 
-        for lp in tesseract_lpr.plates:
-            print(f"license plate ({source}\\{file_name}): {lp.chars}")
+        for lp in tesseract_lpr.license_plates:
+            print(f"license plate ({source}\\{file_name}): {lp.plate.chars}")
         # end if
 
-        image = tesseract_lpr.processed_image
+        tesseract_lpr.visualize_results(width=700)
 
-        ratio = int(image.shape[0]) / int(image.shape[1])
-        length = 700
-
-        image = cv2.resize(
-            image, dsize=(length, int(ratio * length)),
-            interpolation=cv2.INTER_CUBIC
-        )
-
-        cv2.imshow("detection", image)
-        cv2.moveWindow("detection", 650, 75)
-
-        tesseract_lpr.save_visualized_results(
-            destination=f"processed/{name}/detected.{extension}"
+        save_image_file(
+            image=tesseract_lpr.license_plates.processed_image,
+            path=f"processed/{name}/detected.{extension}"
         )
 
         with open(f"processed/{name}/plates.pkl", "wb") as file:
-            pickle.dump(tesseract_lpr.plates, file)
+            pickle.dump(tesseract_lpr.license_plates, file)
         # end open
 
         cv2.waitKey(0)

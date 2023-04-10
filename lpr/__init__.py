@@ -7,16 +7,17 @@ __all__ = [
     "initialized",
     "model",
     "initialize_lpr_model",
-    "license_plate_recognition",
-    "visualized_lpr_from_file",
-    "read_lp_from_file",
-    "get_lp_from_image",
-    "visualized_lpr_from_image",
+    "get_plates_from_image",
     "write_results_on_image",
     "non_thread_visualization",
     "visualize_results",
     "configure_image_file_data",
     "read_image_file",
+    "read_license_plates",
+    "visualized_plate_from_image",
+    "save_image_file",
+    "LicencePlate",
+    "LicencePlates",
     "LPR"
 ]
 

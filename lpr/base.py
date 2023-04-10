@@ -137,10 +137,14 @@ def run_silent_command(command: str) -> None:
     :param command: The command to run.
     """
 
+    warnings.filterwarnings("ignore")
+
     subprocess.Popen(
         command, shell=True, stdout=subprocess.PIPE,
         stdin=subprocess.PIPE, stderr=subprocess.PIPE
     )
+
+    warnings.resetwarnings()
 # end run_silent_command
 
 def virtualenv_interpreter_location() -> str:
