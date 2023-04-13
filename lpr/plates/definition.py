@@ -13,7 +13,12 @@ __all__ = [
 class PossiblePlate(BaseModel):
     """The class to represent a possible plate"""
 
-    modifiers = Modifiers(excluded=["image", "modifiers", "thresh"])
+    modifiers = Modifiers(
+        excluded=[
+            "image", "modifiers", "thresh",
+            "plate", "location"
+        ]
+    )
 
     def __init__(
             self,

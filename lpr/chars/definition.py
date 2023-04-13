@@ -25,30 +25,15 @@ class PossibleChar(BaseModel):
 
         self.contour = contour
 
-        self.bounding_rect = cv2.boundingRect(self.contour)
         (
-            self.bounding_rect_x, self.bounding_rect_y,
-            self.bounding_rect_width, self.bounding_rect_height
-        ) = self.bounding_rect
+            self.x_position, self.y_position,
+            self.width, self.height
+        ) = cv2.boundingRect(self.contour)
 
-        self.bounding_rect_area = (
-            self.bounding_rect_width * self.bounding_rect_height
-        )
-
-        self.center_x = (
-            self.bounding_rect_x + self.bounding_rect_x +
-            self.bounding_rect_width
-        ) / 2
-        self.center_y = (
-            self.bounding_rect_y + self.bounding_rect_y +
-            self.bounding_rect_height
-        ) / 2
-
-        self.diagonal_size = math.sqrt(
-            (self.bounding_rect_width ** 2) + (self.bounding_rect_height ** 2)
-        )
-        self.aspect_ratio = (
-            float(self.bounding_rect_width) / float(self.bounding_rect_height)
-        )
+        self.area = self.width * self.height
+        self.x_center = (self.x_position + self.x_position + self.width) / 2
+        self.y_center = (self.y_position + self.y_position + self.height) / 2
+        self.diagonal_size = math.sqrt((self.width ** 2) + (self.height ** 2))
+        self.aspect_ratio = float(self.width) / float(self.height)
     # end constructor
 # end PossibleChar

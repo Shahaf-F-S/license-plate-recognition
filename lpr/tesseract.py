@@ -15,7 +15,7 @@ from lpr.definition.colors import Colors
 from lpr.plates import PossiblePlate
 
 __all__ = [
-    "tesseract_lp_from_image"
+    "tesseract_find_possible_plates"
 ]
 
 def order_points(points: np.ndarray) -> np.ndarray:
@@ -303,7 +303,7 @@ def run_tesseract(
     )
 # end run_tesseract
 
-def tesseract_lp_from_image(
+def tesseract_find_possible_plates(
         image: np.ndarray, scripts: Optional[Union[str, Path]] = None
 ) -> List[PossiblePlate]:
     """
@@ -376,4 +376,4 @@ def tesseract_lp_from_image(
     # end for
 
     return plates
-# end tesseract_lp_from_image
+# end tesseract_find_possible_plates

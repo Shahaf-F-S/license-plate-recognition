@@ -7,17 +7,15 @@ import os
 import cv2
 import numpy as np
 
-from lpr.preprocess import Preprocess
+from lpr.process import preprocess, load_file
 from lpr.chars import PossibleChar
 from lpr.definition import AreasDimensions, Colors
 from lpr.plates import PossiblePlate
 from lpr.base import dataset
 
-k_nearest = cv2.ml.KNearest_create()
-
 __all__ = [
     "load_model",
-    "detect_chars_in_plates",
+    "detect_plate_chars",
     "check_possible_char",
     "matching_chars_lists_lst",
     "distance_between_chars"
@@ -46,23 +44,25 @@ def load_model(
         classifications = f"{location}\\classifications.txt"
     # end if
 
-    npa_classifications = Preprocess.load_file(file=classifications)
-    npa_flattened_images = Preprocess.load_file(file=flattened)
+    npa_classifications = load_file(file=classifications)
+    npa_flattened_images = load_file(file=flattened)
 
     npa_classifications = npa_classifications.reshape(
         (npa_classifications.size, 1)
     )
 
-    k_nearest.setDefaultK(1)
-    k_nearest.train(
+    model = cv2.ml.KNearest_create()
+
+    model.setDefaultK(1)
+    model.train(
         npa_flattened_images, cv2.ml.ROW_SAMPLE,
         npa_classifications
     )
 
-    return k_nearest
+    return model
 # end load_model
 
-def detect_chars_in_plates(possible_plates: List[PossiblePlate]) -> List[PossiblePlate]:
+def detect_plate_chars(possible_plates: List[PossiblePlate]) -> List[PossiblePlate]:
     """
     operates the chars' detection on the found license plates
 
@@ -72,7 +72,7 @@ def detect_chars_in_plates(possible_plates: List[PossiblePlate]) -> List[Possibl
     """
 
     for possible_plate in possible_plates:
-        possible_plate.thresh = Preprocess.preprocess(
+        possible_plate.thresh = preprocess(
             possible_plate.plate
         )
 
@@ -99,23 +99,32 @@ def detect_chars_in_plates(possible_plates: List[PossiblePlate]) -> List[Possibl
 
         for i in range(0, len(matching_chars_in_plates_container)):
             matching_chars_in_plates_container[i].sort(
-                key=lambda matching_char: matching_char.center_x
+                key=lambda matching_char: matching_char.x_center
             )
-            matching_chars_in_plates_container[i] = remove_inner_overlapping_chars(
-                matching_chars_in_plates_container[i]
+            matching_chars_in_plates_container[i] = (
+                remove_inner_overlapping_chars(
+                    matching_chars_in_plates_container[i]
+                )
             )
         # end for
 
-        longest_chars_list_len = 0
+        longest_chars_length = 0
         i = 0
 
         for i in range(0, len(matching_chars_in_plates_container)):
-            if len(matching_chars_in_plates_container[i]) > longest_chars_list_len:
-                longest_chars_list_len = len(matching_chars_in_plates_container[i])
+            if (
+                len(matching_chars_in_plates_container[i]) >
+                longest_chars_length
+            ):
+                longest_chars_length = (
+                    len(matching_chars_in_plates_container[i])
+                )
             # end if
         # end for
 
-        longest_matching_chars_in_plates = matching_chars_in_plates_container[i]
+        longest_matching_chars_in_plates = (
+            matching_chars_in_plates_container[i]
+        )
 
         possible_plate.chars = recognize_chars_in_plate(
             possible_plate.thresh, longest_matching_chars_in_plates
@@ -123,7 +132,7 @@ def detect_chars_in_plates(possible_plates: List[PossiblePlate]) -> List[Possibl
     # end for
 
     return possible_plates
-# end detect_chars_in_plates
+# end detect_plate_chars
 
 def find_possible_chars_in_plate(image: np.array) -> List[PossibleChar]:
     """
@@ -161,9 +170,9 @@ def check_possible_char(possible_char: PossibleChar) -> bool:
     """
 
     return (
-        possible_char.bounding_rect_area > AreasDimensions.MIN_PIXEL_AREA and
-        possible_char.bounding_rect_width > AreasDimensions.MIN_PIXEL_WIDTH and
-        possible_char.bounding_rect_height > AreasDimensions.MIN_PIXEL_HEIGHT and
+        possible_char.area > AreasDimensions.MIN_PIXEL_AREA and
+        possible_char.width > AreasDimensions.MIN_PIXEL_WIDTH and
+        possible_char.height > AreasDimensions.MIN_PIXEL_HEIGHT and
         (
             AreasDimensions.MIN_ASPECT_RATIO <
             possible_char.aspect_ratio <
@@ -242,23 +251,16 @@ def matching_possible_chars(
         )
 
         area_change = float(
-            abs(
-                possible_matching_char.bounding_rect_area -
-                possible_char.bounding_rect_area
-            )
-        ) / float(possible_char.bounding_rect_area)
+            abs(possible_matching_char.area - possible_char.area)
+        ) / float(possible_char.area)
+
         width_change = float(
-            abs(
-                possible_matching_char.bounding_rect_width -
-                possible_char.bounding_rect_width
-            )
-        ) / float(possible_char.bounding_rect_width)
+            abs(possible_matching_char.width - possible_char.width)
+        ) / float(possible_char.width)
+
         height_change = float(
-            abs(
-                possible_matching_char.bounding_rect_height -
-                possible_char.bounding_rect_height
-            )
-        ) / float(possible_char.bounding_rect_height)
+            abs(possible_matching_char.height - possible_char.height)
+        ) / float(possible_char.height)
 
         if (
             chars_dis_flt < (
@@ -288,8 +290,8 @@ def distance_between_chars(first_char: PossibleChar, second_char: PossibleChar) 
     :return: The distance between the chars.
     """
 
-    x = abs(first_char.center_x - second_char.center_x)
-    y = abs(first_char.center_y - second_char.center_y)
+    x = abs(first_char.x_center - second_char.x_center)
+    y = abs(first_char.y_center - second_char.y_center)
 
     return math.sqrt((x ** 2) + (y ** 2))
 # end distance_between_chars
@@ -304,11 +306,14 @@ def angle_between_chars(first_char: PossibleChar, second_char: PossibleChar) -> 
     :return: The distance between the chars.
     """
 
-    adjustment = float(abs(first_char.center_x - second_char.center_x))
+    adjustment = float(
+        abs(first_char.x_center - second_char.x_center)
+    )
 
     if adjustment != 0.0:
         rad_angle = math.atan(
-            float(abs(first_char.center_y - second_char.center_y)) / adjustment
+            float(abs(first_char.y_center - second_char.y_center)) /
+            adjustment
         )
 
     else:
@@ -339,7 +344,7 @@ def remove_inner_overlapping_chars(matching_chars: List[PossibleChar]) -> List[P
                         AreasDimensions.MIN_DIAG_SIZE_MULTIPLE_AWAY
                     )
                 ):
-                    if current_char.bounding_rect_area < other_char.bounding_rect_area:
+                    if current_char.area < other_char.area:
                         if current_char in matching_chars_inner_removed:
                             matching_chars_inner_removed.remove(current_char)
                         # end if
@@ -378,27 +383,25 @@ def recognize_chars_in_plate(
 
     img_thresh_color = np.zeros((height, width, 3), np.uint8)
 
-    matching_chars.sort(key=lambda matching_char: matching_char.center_x)
+    matching_chars.sort(key=lambda matching_char: matching_char.x_center)
 
     cv2.cvtColor(image, cv2.COLOR_GRAY2BGR, img_thresh_color)
 
     for current_char in matching_chars:
-        pt1 = (current_char.bounding_rect_x, current_char.bounding_rect_y)
+        pt1 = (current_char.x_position, current_char.y_position)
         pt2 = (
-            (current_char.bounding_rect_x + current_char.bounding_rect_width),
-            (current_char.bounding_rect_y + current_char.bounding_rect_height)
+            (current_char.x_position + current_char.width),
+            (current_char.y_position + current_char.height)
         )
 
         cv2.rectangle(img_thresh_color, pt1, pt2, color, 2)
 
         img_roi = image[
-            current_char.bounding_rect_y: (
-                current_char.bounding_rect_y +
-                current_char.bounding_rect_height
+            current_char.y_position: (
+                current_char.y_position + current_char.height
             ),
-            current_char.bounding_rect_x: (
-                current_char.bounding_rect_x +
-                current_char.bounding_rect_width
+            current_char.x_position: (
+                current_char.x_position + current_char.width
             )
         ]
 
@@ -416,10 +419,8 @@ def recognize_chars_in_plate(
             )
         )
 
-        npa_roi_resized = np.float32(npa_roi_resized)
-
-        _, npa_results, neigh_resp, dists = k_nearest.findNearest(
-            npa_roi_resized, k=1
+        _, npa_results, neigh_resp, dists = k_nearest_model.findNearest(
+            np.float32(npa_roi_resized), k=1
         )
 
         chars += str(chr(int(npa_results[0][0])))
@@ -427,3 +428,5 @@ def recognize_chars_in_plate(
 
     return chars
 # end recognize_chars_in_plate
+
+k_nearest_model = load_model()

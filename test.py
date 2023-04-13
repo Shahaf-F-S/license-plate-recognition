@@ -29,7 +29,7 @@ def main() -> None:
             print(f"license plate ({source}\\{file_name}): {lp.plate.chars}")
         # end if
 
-        tesseract_lpr.visualize_results(width=700)
+        tesseract_lpr.non_thread_visualization(width=700)
 
         save_image_file(
             image=tesseract_lpr.license_plates.processed_image,

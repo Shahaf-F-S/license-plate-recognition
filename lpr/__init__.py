@@ -4,17 +4,12 @@ import os
 from pathlib import Path
 
 __all__ = [
-    "initialized",
-    "model",
-    "initialize_lpr_model",
-    "get_plates_from_image",
-    "write_results_on_image",
+    "find_possible_plates",
+    "write_plate",
     "non_thread_visualization",
     "visualize_results",
-    "configure_image_file_data",
     "read_image_file",
     "read_license_plates",
-    "visualized_plate_from_image",
     "save_image_file",
     "LicencePlate",
     "LicencePlates",
@@ -35,3 +30,4 @@ if os.path.exists(dependencies_path):
 # end if
 
 from lpr.lpr import *
+from lpr.image import save_image_file, read_image_file

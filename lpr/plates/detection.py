@@ -6,15 +6,15 @@ from typing import List
 import numpy as np
 import cv2
 
-from lpr.preprocess import Preprocess
+from lpr.process import preprocess
 from lpr.chars import detection, PossibleChar
 from lpr.plates import PossiblePlate
 
 __all__ = [
-    "detect_plates_in_scene"
+    "detect_possible_plate"
 ]
 
-def detect_plates_in_scene(image: np.array) -> List[PossiblePlate]:
+def detect_possible_plate(image: np.array) -> List[PossiblePlate]:
     """
     Operates the preprocessing of the image before the search for the lp
 
@@ -25,9 +25,9 @@ def detect_plates_in_scene(image: np.array) -> List[PossiblePlate]:
 
     cv2.destroyAllWindows()
 
-    img_thresh_scene = Preprocess.preprocess(image)
+    img_thresh_scene = preprocess(image)
 
-    possible_chars = find_possible_chars_in_scene(img_thresh_scene)
+    possible_chars = find_possible_chars(img_thresh_scene)
 
     matching_chars_container = detection.matching_chars_lists_lst(
         possible_chars
@@ -42,9 +42,9 @@ def detect_plates_in_scene(image: np.array) -> List[PossiblePlate]:
     # end for
 
     return possible_plates
-# end detect_plates_in_scene
+# end detect_possible_plate
 
-def find_possible_chars_in_scene(image: np.array) -> List[PossibleChar]:
+def find_possible_chars(image: np.array) -> List[PossibleChar]:
     """
     Operates the preprocessing of the image before the search for the lp
 
@@ -72,7 +72,7 @@ def find_possible_chars_in_scene(image: np.array) -> List[PossibleChar]:
     # end for
 
     return possible_chars
-# end find_possible_chars_in_scene
+# end find_possible_chars
 
 # noinspection PyShadowingNames
 def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> PossiblePlate:
@@ -86,25 +86,25 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
     """
 
     matching_chars.sort(
-        key=lambda matching_char: matching_char.center_x
+        key=lambda matching_char: matching_char.x_center
     )
 
     plate_center_x = (
-        matching_chars[0].center_x +
-        matching_chars[len(matching_chars) - 1].center_x
+        matching_chars[0].x_center +
+        matching_chars[len(matching_chars) - 1].x_center
     ) / 2.0
     plate_center_y = (
-        matching_chars[0].center_y +
-        matching_chars[len(matching_chars) - 1].center_y
+        matching_chars[0].y_center +
+        matching_chars[len(matching_chars) - 1].y_center
     ) / 2.0
 
     pt_plate_center = (plate_center_x, plate_center_y)
 
     plate_width = int(
         (
-            matching_chars[len(matching_chars) - 1].bounding_rect_x +
-            matching_chars[len(matching_chars) - 1].bounding_rect_width -
-            matching_chars[0].bounding_rect_x
+            matching_chars[len(matching_chars) - 1].x_position +
+            matching_chars[len(matching_chars) - 1].width -
+            matching_chars[0].x_position
         ) * 1.3
     )
 
@@ -112,7 +112,7 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
 
     for matching_char in matching_chars:
         total_char_heights = (
-            total_char_heights + matching_char.bounding_rect_height
+            total_char_heights + matching_char.height
         )
     # end for
 
@@ -120,8 +120,8 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
     plate_height = int(average_char_height * 1.5)
 
     opposite = (
-        matching_chars[len(matching_chars) - 1].center_y -
-        matching_chars[0].center_y
+        matching_chars[len(matching_chars) - 1].y_center -
+        matching_chars[0].y_center
     )
     hypotenuse = detection.distance_between_chars(
         matching_chars[0], matching_chars[len(matching_chars) - 1]
