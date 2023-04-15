@@ -91,25 +91,32 @@ def adjust_image(
     hist_size = len(hist)
 
     accumulator = [float(hist[0])]
+
     for index in range(1, hist_size):
         accumulator.append(accumulator[index - 1] + float(hist[index]))
+    # end for
 
     maximum = accumulator[-1]
     percentage *= (maximum / 100.0)
     percentage /= 2.0
 
     minimum_gray = 0
+
     while accumulator[minimum_gray] < percentage:
         minimum_gray += 1
+    # end while
 
     maximum_gray = hist_size - 1
+
     while accumulator[maximum_gray] >= (maximum - percentage):
         maximum_gray -= 1
+    # end while
 
     alpha = 255 / (maximum_gray - minimum_gray)
     beta = - minimum_gray * alpha
 
     auto_result = cv2.convertScaleAbs(image, alpha=alpha, beta=beta)
+
     return auto_result, alpha, beta
 # end adjust_image
 
@@ -150,7 +157,6 @@ def detect(image: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray], List[np.nda
             (h > (0.1 * w)) and
             ((w * h) > (input_height * input_width * 0.0001))
         ):
-
             crop_img = image[y:y + h, x - round(w / 10):x]
             crop_img = crop_img.astype('uint8')
 
@@ -275,6 +281,8 @@ def clean_lp(lp: str) -> str:
     for char in special_characters:
         if char in lp:
             lp = lp.replace(char, '')
+        # end if
+    # end for
 
     return lp
 # end clean_lp
@@ -358,6 +366,7 @@ def tesseract_find_possible_plates(
 
             except PermissionError:
                 pass
+            # end try
         # end while
 
         while os.path.exists(lp_temp):
@@ -366,6 +375,7 @@ def tesseract_find_possible_plates(
 
             except PermissionError:
                 pass
+            # end try
         # end while
 
         plates.append(

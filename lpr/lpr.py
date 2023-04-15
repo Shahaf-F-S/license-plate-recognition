@@ -127,10 +127,6 @@ class LicencePlates(BaseModel):
         :return: The image object.
         """
 
-        if plates is None:
-            plates = []
-        # end if
-
         self.tesseract = tesseract
 
         self.source = source
@@ -138,7 +134,7 @@ class LicencePlates(BaseModel):
         self.processed_image = processed_image
         self.image = image
 
-        self.license_plates = plates
+        self.license_plates = plates or []
     # end __init__
 
     def __getitem__(self, item: Union[slice, int]) -> Union[Iterable[LicencePlate], LicencePlate]:
