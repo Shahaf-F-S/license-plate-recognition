@@ -12,10 +12,12 @@ from lpr.interface import (
     write_plate_chars, write_plate_frame,
     create_image_window
 )
-from lpr.chars import detect_plate_chars
+from lpr.characters import detect_plate_chars
 from lpr.plates import detect_possible_plate, PossiblePlate
 from lpr.tesseract import tesseract_find_possible_plates
-from lpr.image import read_image_file, configure_image_file_data
+from lpr.process.image import (
+    read_image_file, configure_image_file_data
+)
 
 __all__ = [
     "find_possible_plates",

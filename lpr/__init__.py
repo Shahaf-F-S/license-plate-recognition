@@ -30,4 +30,4 @@ if os.path.exists(dependencies_path):
 # end if
 
 from lpr.lpr import *
-from lpr.image import save_image_file, read_image_file
+from lpr.process.image import save_image_file, read_image_file

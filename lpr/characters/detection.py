@@ -2,65 +2,22 @@
 
 from typing import Optional, List, Tuple
 import math
-import os
 
 import cv2
 import numpy as np
 
-from lpr.process import preprocess, load_file
-from lpr.chars import PossibleChar
+from lpr.characters import PossibleChar
 from lpr.definition import AreasDimensions, Colors
 from lpr.plates import PossiblePlate
-from lpr.base import dataset
+from lpr.process.model import k_nearest_model
+from lpr.process.preparation import preprocess
 
 __all__ = [
-    "load_model",
     "detect_plate_chars",
     "check_possible_char",
-    "matching_chars_lists_lst",
+    "find_matching_chars",
     "distance_between_chars"
 ]
-
-def load_model(
-        flattened: Optional[str] = None,
-        classifications: Optional[str] = None
-) -> cv2.ml.KNearest:
-    """
-    Loads the training data.
-
-    :param flattened: The file for the images' data.
-    :param classifications: The file for the classifications' data.
-
-    :return: The k nearest neighbour model.
-    """
-
-    location = dataset()
-
-    if (flattened is None) or (not os.path.exists(flattened)):
-        flattened = f"{location}\\flattened_images.txt"
-    # end if
-
-    if (classifications is None) or (not os.path.exists(classifications)):
-        classifications = f"{location}\\classifications.txt"
-    # end if
-
-    npa_classifications = load_file(file=classifications)
-    npa_flattened_images = load_file(file=flattened)
-
-    npa_classifications = npa_classifications.reshape(
-        (npa_classifications.size, 1)
-    )
-
-    model = cv2.ml.KNearest_create()
-
-    model.setDefaultK(1)
-    model.train(
-        npa_flattened_images, cv2.ml.ROW_SAMPLE,
-        npa_classifications
-    )
-
-    return model
-# end load_model
 
 def detect_plate_chars(possible_plates: List[PossiblePlate]) -> List[PossiblePlate]:
     """
@@ -72,9 +29,7 @@ def detect_plate_chars(possible_plates: List[PossiblePlate]) -> List[PossiblePla
     """
 
     for possible_plate in possible_plates:
-        possible_plate.thresh = preprocess(
-            possible_plate.plate
-        )
+        possible_plate.thresh = preprocess(possible_plate.plate)
 
         possible_plate.thresh = cv2.resize(
             possible_plate.thresh, (0, 0), fx=1.6, fy=1.6
@@ -84,50 +39,35 @@ def detect_plate_chars(possible_plates: List[PossiblePlate]) -> List[PossiblePla
             cv2.THRESH_BINARY | cv2.THRESH_OTSU
         )
 
-        possible_chars_in_plate_lst = find_possible_chars_in_plate(
-            possible_plate.thresh
-        )
-        matching_chars_in_plates_container = matching_chars_lists_lst(
-            possible_chars_in_plate_lst
-        )
+        possible_chars = find_possible_chars_in_plate(possible_plate.thresh)
+        matching_chars_container = find_matching_chars(possible_chars)
 
-        if len(matching_chars_in_plates_container) == 0:
+        if len(matching_chars_container) == 0:
             possible_plate.chars = ""
 
             continue
         # end if
 
-        for i in range(0, len(matching_chars_in_plates_container)):
-            matching_chars_in_plates_container[i].sort(
+        for i in range(0, len(matching_chars_container)):
+            matching_chars_container[i].sort(
                 key=lambda matching_char: matching_char.x_center
             )
-            matching_chars_in_plates_container[i] = (
-                remove_inner_overlapping_chars(
-                    matching_chars_in_plates_container[i]
-                )
+            matching_chars_container[i] = (
+                remove_inner_overlapping_chars(matching_chars_container[i])
             )
         # end for
 
         longest_chars_length = 0
         i = 0
 
-        for i in range(0, len(matching_chars_in_plates_container)):
-            if (
-                len(matching_chars_in_plates_container[i]) >
-                longest_chars_length
-            ):
-                longest_chars_length = (
-                    len(matching_chars_in_plates_container[i])
-                )
-            # end if
+        for i in range(0, len(matching_chars_container)):
+            longest_chars_length = max(
+                longest_chars_length, len(matching_chars_container[i])
+            )
         # end for
 
-        longest_matching_chars_in_plates = (
-            matching_chars_in_plates_container[i]
-        )
-
         possible_plate.chars = recognize_chars_in_plate(
-            possible_plate.thresh, longest_matching_chars_in_plates
+            possible_plate.thresh, matching_chars_container[i]
         )
     # end for
 
@@ -143,7 +83,7 @@ def find_possible_chars_in_plate(image: np.array) -> List[PossibleChar]:
     :returns possible_chars_lst: The list of possible chars in the license plate.
     """
 
-    possible_chars_lst = []
+    possible_chars = []
 
     contours, npa_hierarchy = cv2.findContours(
         image.copy(), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE
@@ -153,11 +93,11 @@ def find_possible_chars_in_plate(image: np.array) -> List[PossibleChar]:
         possible_char = PossibleChar(contour)
 
         if check_possible_char(possible_char):
-            possible_chars_lst.append(possible_char)
+            possible_chars.append(possible_char)
         # end if
     # end if
 
-    return possible_chars_lst
+    return possible_chars
 # end find_possible_chars_in_plate
 
 def check_possible_char(possible_char: PossibleChar) -> bool:
@@ -181,7 +121,7 @@ def check_possible_char(possible_char: PossibleChar) -> bool:
     )
 # end check_if_possible_char
 
-def matching_chars_lists_lst(possible_chars: List[PossibleChar]) -> List[List[PossibleChar]]:
+def find_matching_chars(possible_chars: List[PossibleChar]) -> List[List[PossibleChar]]:
     """
     Natches the chars list in the list.
 
@@ -207,14 +147,10 @@ def matching_chars_lists_lst(possible_chars: List[PossibleChar]) -> List[List[Po
         # end if
 
         matching_chars_container.append(matching_chars)
-        possible_chars_current_removed = list(
-            set(possible_chars) - set(matching_chars)
-        )
-        recursive_matching_chars_container = matching_chars_lists_lst(
-            possible_chars_current_removed
-        )
 
-        for recursive_matching_chars in recursive_matching_chars_container:
+        for recursive_matching_chars in find_matching_chars(
+            list(set(possible_chars) - set(matching_chars))
+        ):
             matching_chars_container.append(recursive_matching_chars)
         # end for
 
@@ -243,10 +179,10 @@ def matching_possible_chars(
             continue
         # end if
 
-        chars_dis_flt = distance_between_chars(
+        chars_dis = distance_between_chars(
             possible_char, possible_matching_char
         )
-        chars_angle_flt = angle_between_chars(
+        chars_angle = angle_between_chars(
             possible_char, possible_matching_char
         )
 
@@ -262,12 +198,14 @@ def matching_possible_chars(
             abs(possible_matching_char.height - possible_char.height)
         ) / float(possible_char.height)
 
+        max_chars_distance = (
+            possible_char.diagonal_size *
+            AreasDimensions.MAX_DIAG_SIZE_MULTIPLE_AWAY
+        )
+
         if (
-            chars_dis_flt < (
-                possible_char.diagonal_size *
-                AreasDimensions.MAX_DIAG_SIZE_MULTIPLE_AWAY
-            ) and
-            chars_angle_flt < AreasDimensions.MAX_ANGLE_BETWEEN_CHARS and
+            chars_dis < max_chars_distance and
+            chars_angle < AreasDimensions.MAX_ANGLE_BETWEEN_CHARS and
             area_change < AreasDimensions.MAX_CHANGE_IN_AREA and
             width_change < AreasDimensions.MAX_CHANGE_IN_WIDTH and
             height_change < AreasDimensions.MAX_CHANGE_IN_HEIGHT
@@ -364,18 +302,24 @@ def remove_inner_overlapping_chars(matching_chars: List[PossibleChar]) -> List[P
 
 def recognize_chars_in_plate(
         image: np.array,
-        matching_chars: List[PossibleChar],
-        color: Optional[Tuple[int, int, int]] = Colors.GREEN
+        possible_chars: List[PossibleChar],
+        color: Optional[Tuple[int, int, int]] = Colors.GREEN,
+        model: Optional[cv2.ml.KNearest_create] = None
 ) -> str:
     """
     Recognizes the chars in the plate
 
-    :param matching_chars: The list of matching chars.
+    :param possible_chars: The list of matching chars.
     :param image: The thresh image object.
     :param color: The color to write the license plate in.
+    :param model: The model for the detection.
 
     :return: The list of matching chars.
     """
+
+    if model is None:
+        model = k_nearest_model
+    # end if
 
     chars = ""
 
@@ -383,11 +327,11 @@ def recognize_chars_in_plate(
 
     img_thresh_color = np.zeros((height, width, 3), np.uint8)
 
-    matching_chars.sort(key=lambda matching_char: matching_char.x_center)
+    possible_chars.sort(key=lambda matching_char: matching_char.x_center)
 
     cv2.cvtColor(image, cv2.COLOR_GRAY2BGR, img_thresh_color)
 
-    for current_char in matching_chars:
+    for current_char in possible_chars:
         pt1 = (current_char.x_position, current_char.y_position)
         pt2 = (
             (current_char.x_position + current_char.width),
@@ -419,7 +363,7 @@ def recognize_chars_in_plate(
             )
         )
 
-        _, npa_results, neigh_resp, dists = k_nearest_model.findNearest(
+        _, npa_results, neigh_resp, dists = model.findNearest(
             np.float32(npa_roi_resized), k=1
         )
 
@@ -428,5 +372,3 @@ def recognize_chars_in_plate(
 
     return chars
 # end recognize_chars_in_plate
-
-k_nearest_model = load_model()

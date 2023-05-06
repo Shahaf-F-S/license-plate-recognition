@@ -6,8 +6,11 @@ from typing import List
 import numpy as np
 import cv2
 
-from lpr.process import preprocess
-from lpr.chars import detection, PossibleChar
+from lpr.process.preparation import preprocess
+from lpr.characters import (
+    PossibleChar, find_matching_chars,
+    check_possible_char, distance_between_chars
+)
 from lpr.plates import PossiblePlate
 
 __all__ = [
@@ -29,7 +32,7 @@ def detect_possible_plate(image: np.array) -> List[PossiblePlate]:
 
     possible_chars = find_possible_chars(img_thresh_scene)
 
-    matching_chars_container = detection.matching_chars_lists_lst(
+    matching_chars_container = find_matching_chars(
         possible_chars
     )
 
@@ -53,18 +56,18 @@ def find_possible_chars(image: np.array) -> List[PossibleChar]:
     :returns possible_chars_lst: The list of possible chars in the license plate.
     """
 
-    possible_chars = []
-
-    possible_chars_count = 0
-
     contours, npa_hierarchy = cv2.findContours(
         image.copy(), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE
     )
 
+    possible_chars = []
+
+    possible_chars_count = 0
+
     for i in range(0, len(contours)):
         possible_char = PossibleChar(contours[i])
 
-        if detection.check_possible_char(possible_char):
+        if check_possible_char(possible_char):
             possible_chars_count += 1
 
             possible_chars.append(possible_char)
@@ -123,7 +126,7 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
         matching_chars[len(matching_chars) - 1].y_center -
         matching_chars[0].y_center
     )
-    hypotenuse = detection.distance_between_chars(
+    hypotenuse = distance_between_chars(
         matching_chars[0], matching_chars[len(matching_chars) - 1]
     )
 

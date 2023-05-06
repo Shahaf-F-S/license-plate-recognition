@@ -1,4 +1,4 @@
-# operation.py
+# preparation.py
 
 import cv2
 import numpy as np
@@ -7,23 +7,23 @@ from lpr.definition import Dimensions
 
 __all__ = [
     "preprocess",
-    "extract_value",
-    "maximize_contrast",
-    "load_file"
+    "grayscale_image",
+    "maximize_contrast"
 ]
 
-def preprocess(image: np.array) -> (list, list):
+def preprocess(image: np.array) -> np.ndarray:
     """
     Operates the preprocessing of the image before the search for the lp
 
     :param image: The original image object.
     """
 
-    img_grayscale = extract_value(image)
-    img_max_contrast_grayscale = maximize_contrast(img_grayscale)
+    img_grayscale = grayscale_image(image=image)
+    img_max_contrast_grayscale = maximize_contrast(image=img_grayscale)
 
     img_blurred = cv2.GaussianBlur(
-        img_max_contrast_grayscale, Dimensions.GAUSSIAN_SMOOTH_FILTER_SIZE, 0
+        img_max_contrast_grayscale,
+        Dimensions.GAUSSIAN_SMOOTH_FILTER_SIZE, 0
     )
 
     return cv2.adaptiveThreshold(
@@ -33,19 +33,15 @@ def preprocess(image: np.array) -> (list, list):
     )
 # end preprocess
 
-def extract_value(image: np.array) -> np.array:
+def grayscale_image(image: np.array) -> np.array:
     """
     Operates the preprocessing of the image before the search for the lp
 
     :param image: The original image object.
     """
 
-    img_hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-
-    _, _, img_value = cv2.split(img_hsv)
-
-    return img_value
-# end extract_value
+    return cv2.split(cv2.cvtColor(image, cv2.COLOR_BGR2HSV))[-1]
+# end grayscale_image
 
 def maximize_contrast(image: np.array) -> np.array:
     """
@@ -64,15 +60,3 @@ def maximize_contrast(image: np.array) -> np.array:
 
     return img_max_contrast
 # end maximize_contrast
-
-def load_file(file: str) -> np.float32:
-    """
-    Loads the content of the file.
-
-    :param file: The file to load the text from
-
-    :return: The value to return the text with
-    """
-
-    return np.loadtxt(file, np.float32)
-# end load_file
