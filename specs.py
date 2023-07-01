@@ -19,8 +19,7 @@ __all__ = [
     "ProjectSpecs",
     "inspect_project",
     "project_tree",
-    "project_specs",
-    "main"
+    "project_specs"
 ]
 
 def read_file(path: str) -> str:
@@ -142,8 +141,8 @@ def collect_files(
     # end if
 
     if not any(
-            part in excluded_names
-            for part in Path(location).parts
+        part in excluded_names
+        for part in Path(location).parts
     ):
         for name in os.listdir(location):
             path = Path(location) / Path(name)
@@ -205,7 +204,7 @@ class ContentFileSpecs:
         self.lines_count = len(self.content.split("\n"))
         self.words_count = len(self.content.replace("\n", "").split())
         self.characters_count = len(self.content.replace(" ", ""))
-    # end process_thresh
+    # end process
 # end ContentFileSpecs
 
 class CodeFileSpecs:
@@ -243,7 +242,7 @@ class CodeFileSpecs:
         self.comment_lines_count = self.content_lines_count - self.code_lines_count
         self.words_count = len(self.code.replace("\n", "").split())
         self.characters_count = len(self.code.replace(" ", ""))
-    # end process_thresh
+    # end process
 # end CodeFileSpecs
 
 class ProjectSpecs:
@@ -465,7 +464,7 @@ class ProjectInspection:
             self.total_comment_lines_count +
             self.total_content_lines_count
         )
-    # end process_thresh
+    # end process
 # end ProjectInspection
 
 def inspect_project(
@@ -580,17 +579,3 @@ def project_specs(
 
     return inspection
 # end project_specs
-
-def main() -> None:
-    """Runs the inspection of the package."""
-
-    project_specs(
-        location="lpr", excluded_names=["__pycache__"],
-        excluded_extensions=[".pyc"], code_file_extensions=[".py"],
-        content_file_extensions=[], save=True
-    )
-# end main
-
-if __name__ == "__main__":
-    main()
-# end if

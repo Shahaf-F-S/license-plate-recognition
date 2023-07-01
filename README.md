@@ -1,4 +1,5 @@
 # license-plate-recognition
+
 > A module powered by Machine-Learning algorithms designed to detect, recognize and read license plates from car pictures.
 > The module is flexible and equipped with objects and functions to make the process_thresh of LPR easy and fast.
 > The program creates an artificial k nearest neighbour model that detects and reads licensee plate from a car image.
@@ -6,29 +7,11 @@
 first of all
 ------------
 
-#### Hi there, I'm Shahaf Frank-Shapir
-
-Just a bit about me...
-
-- I just launched my complete python application for stock prediction, sentiment analysis and trading advisor!
-- I’m currently learning biology, software engineering and systems engineering.
-- I’m looking to collaborate with other content topics.
-- 2021 Goals: Contribute more to privet projects.
-- Fun fact: I love to draw and paint, sculpt, program (of course) play the piano and make origami.
-
 #### credits:
 
-- writen and owned by:
-  Shahaf Frank-Shapir
-
-- all the rights are saved for:
-  Shahaf Frank-Shapir
-
-- program version:
-  1.3.1
-
-- programming language:
-  python 3.8.6 (100%)
+- writen and owned by: Shahaf Frank-Shapir
+- all the rights are saved for: Shahaf Frank-Shapir
+- programming language: python 3.9.2 (100%)
 
 before we start
 ---------------
