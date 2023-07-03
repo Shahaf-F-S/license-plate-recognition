@@ -5,16 +5,17 @@ import math
 import numpy as np
 import cv2
 
-from represent import BaseModel, Modifiers
+from represent import represent, Modifiers
 
 __all__ = [
     "PossibleChar"
 ]
 
-class PossibleChar(BaseModel):
+@represent
+class PossibleChar:
     """A possible char class"""
 
-    modifiers = Modifiers(excluded=["contour"])
+    __modifiers__ = Modifiers(excluded=["contour"])
 
     def __init__(self, contour: np.ndarray) -> None:
         """

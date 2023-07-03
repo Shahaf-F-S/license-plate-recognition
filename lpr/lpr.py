@@ -6,7 +6,7 @@ from typing import Optional, Union, List, Iterable
 
 import numpy as np
 
-from represent import BaseModel, Modifiers
+from represent import represent, Modifiers
 
 from lpr.interface import (
     write_plate_chars, write_plate_frame,
@@ -30,7 +30,8 @@ __all__ = [
     "LPR"
 ]
 
-class LicencePlate(BaseModel):
+@represent
+class LicencePlate:
     """
     A class to represent the response object from license plate processes.
 
@@ -52,8 +53,8 @@ class LicencePlate(BaseModel):
         The value to use tesseract for the license plate recognition.
     """
 
-    modifiers = Modifiers(**BaseModel.modifiers)
-    modifiers.excluded.extend(["image", "processed_image"])
+    __modifiers__ = Modifiers()
+    __modifiers__.excluded.extend(["image", "processed_image"])
 
     def __init__(
             self,
@@ -85,7 +86,8 @@ class LicencePlate(BaseModel):
     # end __init__
 # end LicencePlates
 
-class LicencePlates(BaseModel):
+@represent
+class LicencePlates:
     """
     A class to represent the response object from license plate processes.
 
@@ -107,8 +109,8 @@ class LicencePlates(BaseModel):
         The value to use tesseract for the license plate recognition.
     """
 
-    modifiers = Modifiers(**BaseModel.modifiers)
-    modifiers.excluded.extend(["image", "processed_image"])
+    ___modifiers__ = Modifiers()
+    ___modifiers__.excluded.extend(["image", "processed_image"])
 
     def __init__(
             self,
@@ -355,7 +357,8 @@ def visualize_results(
     ).start()
 # end visualize_results
 
-class LPR(BaseModel):
+@represent
+class LPR:
     """
     A class to represent the model of license plate recognition.
 
@@ -375,8 +378,8 @@ class LPR(BaseModel):
         The delay in seconds. to hold and display window before closing it.
     """
 
-    modifiers = Modifiers(**BaseModel.modifiers)
-    modifiers.excluded.extend(["image", "processed_image"])
+    __modifiers__ = Modifiers()
+    __modifiers__.excluded.extend(["image", "processed_image"])
 
     DELAY = 0
     WIDTH = 700
