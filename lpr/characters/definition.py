@@ -16,6 +16,11 @@ class PossibleChar:
     """A possible char class"""
 
     __modifiers__ = Modifiers(excluded=["contour"])
+    
+    __slots__ = (
+        "contour", "x_position", "y_position", "width", "height",
+        "area", "x_center", "y_center", "diagonal_size", "aspect_ratio"
+    )
 
     def __init__(self, contour: np.ndarray) -> None:
         """

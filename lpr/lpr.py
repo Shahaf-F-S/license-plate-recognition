@@ -2,9 +2,11 @@
 
 import threading
 import datetime as dt
-from typing import Optional, Union, List, Iterable
+from typing import Optional, Union, List, Iterable, ClassVar
 
 import numpy as np
+
+from attrs import define
 
 from represent import represent, Modifiers
 
@@ -30,6 +32,7 @@ __all__ = [
     "LPR"
 ]
 
+@define(repr=False)
 @represent
 class LicencePlate:
     """
@@ -43,7 +46,7 @@ class LicencePlate:
     - image:
         A numpy array to contain the data of an image to process_thresh.
 
-    - processed_image:
+    - processed:
         The image with the plate data written on the original image.
 
     - plate:
@@ -53,40 +56,17 @@ class LicencePlate:
         The value to use tesseract for the license plate recognition.
     """
 
-    __modifiers__ = Modifiers()
-    __modifiers__.excluded.extend(["image", "processed_image"])
+    __modifiers__: ClassVar[Modifiers] = Modifiers(
+        excluded=["image", "processed_image"]
+    )
 
-    def __init__(
-            self,
-            image: np.ndarray,
-            processed_image: np.ndarray,
-            plate: PossiblePlate,
-            source: Optional[str] = None,
-            tesseract: Optional[bool] = False
-    ) -> None:
-        """
-        Writes the license plate data on the image to visualize it.
-
-        :param image: The image object.
-        :param source: The file to read the image data from.
-        :param plate: The license-plate.
-        :param tesseract: The value to run the process  with tesseract.
-
-        :return: The image object.
-        """
-
-        self.tesseract = tesseract
-
-        self.source = source
-
-        self.processed_image = processed_image
-        self.image = image
-
-        self.plate = plate
-    # end __init__
+    plate: PossiblePlate
+    image: np.ndarray
+    processed: np.ndarray
+    source: Optional[str] = None
+    tesseract: bool = False
 # end LicencePlates
 
-@represent
 class LicencePlates:
     """
     A class to represent the response object from license plate processes.
@@ -99,7 +79,7 @@ class LicencePlates:
     - image:
         A numpy array to contain the data of an image to process_thresh.
 
-    - processed_image:
+    - processed:
         The image with the plate data written on the original image.
 
     - plates:
@@ -109,14 +89,19 @@ class LicencePlates:
         The value to use tesseract for the license plate recognition.
     """
 
-    ___modifiers__ = Modifiers()
-    ___modifiers__.excluded.extend(["image", "processed_image"])
+    __modifiers__: ClassVar[Modifiers] = Modifiers(
+        excluded=["image", "processed_image"]
+    )
+
+    __slots__ = (
+        "image", "processed", "plates", "source", "tesseract"
+    )
 
     def __init__(
             self,
             image: np.ndarray,
-            processed_image: np.ndarray,
-            plates: Iterable[LicencePlate],
+            processed: np.ndarray,
+            plates: Optional[Iterable[LicencePlate]] = None,
             source: Optional[str] = None,
             tesseract: Optional[bool] = False
     ) -> None:
@@ -131,14 +116,18 @@ class LicencePlates:
         :return: The image object.
         """
 
+        if plates is None:
+            plates = []
+        # end if
+
         self.tesseract = tesseract
 
         self.source = source
 
-        self.processed_image = processed_image
+        self.processed = processed
         self.image = image
 
-        self.license_plates = plates or []
+        self.plates = plates
     # end __init__
 
     def __getitem__(self, item: Union[slice, int]) -> Union[Iterable[LicencePlate], LicencePlate]:
@@ -150,13 +139,13 @@ class LicencePlates:
         :return: The items in the object to get with the slice.
         """
 
-        data = self.license_plates[item]
+        data = self.plates[item]
 
         if isinstance(data, list):
             # noinspection PyTypeChecker
             return type(self)(
                 image=self.image, source=self.source,
-                processed_image=self.processed_image,
+                processed=self.processed,
                 plates=data, tesseract=self.tesseract
             )
         # end if
@@ -171,7 +160,7 @@ class LicencePlates:
         :return: The length of the assets.
         """
 
-        return len(self.license_plates)
+        return len(self.plates)
     # end __len__
 
     def __iter__(self) -> Iterable[LicencePlate]:
@@ -181,7 +170,7 @@ class LicencePlates:
         :return: The iterable object.
         """
 
-        yield from self.license_plates
+        yield from self.plates
     # end __iter__
 # end LicencePlates
 
@@ -288,14 +277,14 @@ def read_license_plates(
         LicencePlate(
             tesseract=tesseract, source=source,
             image=image, plate=possible_plate,
-            processed_image=total_processed_image
+            processed=total_processed_image
         ) for possible_plate, processed_image in
         processed_images.items()
     ]
 
     return LicencePlates(
         image=image, plates=plates,
-        processed_image=total_processed_image,
+        processed=total_processed_image,
         tesseract=tesseract, source=source
     )
 # end read_license_plates
@@ -390,6 +379,11 @@ class LPR:
 
     TESSERACT = True
 
+    __slots__ = (
+        "source", "image", "tesseract", "title", "width",
+        "height", "x", "y", "delay", "plates"
+    )
+
     def __init__(
             self,
             source: Optional[str] = None,
@@ -438,7 +432,7 @@ class LPR:
             source=source, image=image
         )
 
-        self.license_plates = None
+        self.plates: Optional[LicencePlates] = None
     # end __init__
 
     def read_image_file(self, source: Optional[str] = None) -> np.ndarray:
@@ -475,12 +469,12 @@ class LPR:
             image=image or self.image
         )
 
-        self.license_plates = read_license_plates(
+        self.plates = read_license_plates(
             image=image, tesseract=tesseract or self.tesseract,
             source=source or self.source
         )
 
-        return self.license_plates
+        return self.plates
     # end read_license_plates
 
     def non_thread_visualization(
@@ -503,7 +497,7 @@ class LPR:
         :param y: The y position of the window.
         """
 
-        if self.license_plates is None:
+        if self.plates is None:
             raise ValueError(
                 f"license_plate object is not processed. "
                 f"Use the '{self.read_license_plates}' "
@@ -512,7 +506,7 @@ class LPR:
         # end if
 
         non_thread_visualization(
-            image=self.license_plates.processed_image,
+            image=self.plates.processed,
             delay=delay or self.delay, width=width or self.width,
             height=height or self.height, title=title or self.title,
             x=x or self.x, y=y or self.y

@@ -3,5 +3,6 @@ pdoc3
 twine
 
 opencv-python==4.6.0.66
+attrs
 
 pyrepresent

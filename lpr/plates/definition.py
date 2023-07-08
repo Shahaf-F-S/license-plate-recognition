@@ -21,6 +21,8 @@ class PossiblePlate:
         ]
     )
 
+    __slots__ = "image", "plate", "thresh", "location", "chars"
+
     def __init__(
             self,
             image: Optional[np.ndarray] = None,

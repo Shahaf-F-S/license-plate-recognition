@@ -25,19 +25,19 @@ def main() -> None:
 
         tesseract_lpr.read_license_plates(tesseract=True)
 
-        for lp in tesseract_lpr.license_plates:
+        for lp in tesseract_lpr.plates:
             print(f"license plate ({source}\\{file_name}): {lp.plate.chars}")
         # end if
 
         tesseract_lpr.non_thread_visualization(width=700)
 
         save_image_file(
-            image=tesseract_lpr.license_plates.processed_image,
+            image=tesseract_lpr.plates.processed,
             path=f"processed/{name}/detected.{extension}"
         )
 
         with open(f"processed/{name}/plates.pkl", "wb") as file:
-            pickle.dump(tesseract_lpr.license_plates, file)
+            pickle.dump(tesseract_lpr.plates, file)
         # end open
 
         cv2.waitKey(0)
