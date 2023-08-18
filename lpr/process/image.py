@@ -8,7 +8,7 @@ import numpy as np
 __all__ = [
     "configure_image_file_data",
     "read_image_file",
-    "save_image_file"
+    "save_image"
 ]
 
 def read_image_file(path: str) -> np.ndarray:
@@ -23,7 +23,7 @@ def read_image_file(path: str) -> np.ndarray:
     return cv2.imread(path)
 # end read_image_file
 
-def save_image_file(image: np.ndarray, path: str) -> None:
+def save_image(image: np.ndarray, path: str) -> None:
     """
     Saves the image file.
 
@@ -36,7 +36,7 @@ def save_image_file(image: np.ndarray, path: str) -> None:
     # end if
 
     cv2.imwrite(path, image)
-# end save_image_file
+# end save_image
 
 def configure_image_file_data(source: str, image: np.ndarray) -> np.ndarray:
     """

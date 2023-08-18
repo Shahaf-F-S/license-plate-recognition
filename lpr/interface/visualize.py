@@ -94,14 +94,14 @@ def create_image_window(
         height: Optional[int] = None,
         x: Optional[int] = None,
         y: Optional[int] = None,
-        delay: Optional[Union[int, float, dt.timedelta]] = None,
+        timeout: Optional[Union[int, float, dt.timedelta]] = None,
 ) -> None:
     """
     Creates the image window.
 
     :param image: The original image object.
     :param title: The title of the window.
-    :param delay: The amount of seconds to keep the window on the screen.
+    :param timeout: The amount of seconds to keep the window on the screen.
     :param width: The width of the window.
     :param height: The height of the window.
     :param x: The x position of the window.
@@ -120,12 +120,12 @@ def create_image_window(
         y = 50
     # end if
 
-    if delay is None:
-        delay = 0
+    if timeout is None:
+        timeout = 0
     # end if
 
-    if isinstance(delay, dt.timedelta):
-        delay = delay.total_seconds()
+    if isinstance(timeout, dt.timedelta):
+        timeout = timeout.total_seconds()
     # end if
 
     resized = resize_image(
@@ -134,7 +134,7 @@ def create_image_window(
 
     cv2.imshow(title, resized)
     cv2.moveWindow(title, x, y)
-    cv2.waitKey(delay * 1000)
+    cv2.waitKey(timeout * 1000)
 # end create_image_window
 
 def write_plate_frame(

@@ -2,7 +2,7 @@ pytest
 pdoc3
 twine
 
-opencv-python==4.6.0.66
+opencv-python==4.8.0.76
 attrs
 
 pyrepresent

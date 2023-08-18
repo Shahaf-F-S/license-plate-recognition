@@ -2,7 +2,10 @@
 
 import threading
 import datetime as dt
-from typing import Optional, Union, List, Iterable, ClassVar
+import warnings
+from typing import (
+    Optional, Union, List, Iterable, ClassVar
+)
 
 import numpy as np
 
@@ -24,8 +27,7 @@ from lpr.process.image import (
 __all__ = [
     "find_possible_plates",
     "write_plate",
-    "non_thread_visualization",
-    "visualize_results",
+    "show",
     "read_license_plates",
     "LicencePlate",
     "LicencePlates",
@@ -116,10 +118,6 @@ class LicencePlates:
         :return: The image object.
         """
 
-        if plates is None:
-            plates = []
-        # end if
-
         self.tesseract = tesseract
 
         self.source = source
@@ -127,7 +125,7 @@ class LicencePlates:
         self.processed = processed
         self.image = image
 
-        self.plates = plates
+        self.plates = list(plates or [])
     # end __init__
 
     def __getitem__(self, item: Union[slice, int]) -> Union[Iterable[LicencePlate], LicencePlate]:
@@ -144,9 +142,11 @@ class LicencePlates:
         if isinstance(data, list):
             # noinspection PyTypeChecker
             return type(self)(
-                image=self.image, source=self.source,
+                image=self.image,
+                source=self.source,
                 processed=self.processed,
-                plates=data, tesseract=self.tesseract
+                plates=data,
+                tesseract=self.tesseract
             )
         # end if
 
@@ -203,11 +203,12 @@ def find_possible_plates(
             key=lambda plate: len(plate.chars), reverse=True
         )
 
-        possible_plates = possible_plates[:1]
-    # end if
+        try:
+            possible_plates = possible_plates[:1]
 
-    if len(possible_plates) == 0:
-        return [PossiblePlate()]
+        except IndexError:
+            pass
+        # end try
     # end if
 
     return possible_plates
@@ -256,6 +257,8 @@ def read_license_plates(
         )
     # end if
 
+    possible_plates = [plate for plate in possible_plates if plate.chars]
+
     total_processed_image = None
 
     processed_images = {}
@@ -273,6 +276,10 @@ def read_license_plates(
         )
     # end for
 
+    if total_processed_image is None:
+        total_processed_image = image
+    # end if
+
     plates = [
         LicencePlate(
             tesseract=tesseract, source=source,
@@ -289,62 +296,45 @@ def read_license_plates(
     )
 # end read_license_plates
 
-def non_thread_visualization(
+def show(
         image: np.array,
         title: Optional[str] = None,
         width: Optional[int] = None,
         height: Optional[int] = None,
         x: Optional[int] = None,
         y: Optional[int] = None,
-        delay: Optional[Union[int, float, dt.timedelta]] = None,
+        timeout: Optional[Union[int, float, dt.timedelta]] = None,
+        block: Optional[bool] = True
 ) -> None:
     """
     Creates the image window.
 
     :param image: The original image object.
     :param title: The title of the window.
-    :param delay: The amount of seconds to keep the window on the screen.
+    :param timeout: The amount of seconds to keep the window on the screen.
     :param width: The width of the window.
     :param height: The height of the window.
     :param x: The x position of the window.
     :param y: The y position of the window.
+    :param block: The value to block the execution.
     """
 
-    create_image_window(
-        image=image, delay=delay, width=width,
-        height=height, title=title, x=x, y=y
-    )
-# end non_thread_visualization
-
-def visualize_results(
-        image: np.array,
-        title: Optional[str] = None,
-        width: Optional[int] = None,
-        height: Optional[int] = None,
-        x: Optional[int] = None,
-        y: Optional[int] = None,
-        delay: Optional[Union[int, float, dt.timedelta]] = None,
-) -> None:
-    """
-    Creates the image window.
-
-    :param image: The original image object.
-    :param title: The title of the window.
-    :param delay: The amount of seconds to keep the window on the screen.
-    :param width: The width of the window.
-    :param height: The height of the window.
-    :param x: The x position of the window.
-    :param y: The y position of the window.
-    """
-
-    threading.Thread(
-        target=non_thread_visualization,
-        kwargs=dict(
-            image=image, delay=delay, width=width,
+    if block:
+        create_image_window(
+            image=image, timeout=timeout, width=width,
             height=height, title=title, x=x, y=y
         )
-    ).start()
-# end visualize_results
+
+    else:
+        threading.Thread(
+            target=create_image_window,
+            kwargs=dict(
+                image=image, timeout=timeout, width=width,
+                height=height, title=title, x=x, y=y
+            )
+        ).start()
+    # end if
+# end show
 
 @represent
 class LPR:
@@ -363,8 +353,8 @@ class LPR:
     - image:
         A numpy array to contain the data of an image to process_thresh.
 
-    - delay:
-        The delay in seconds. to hold and display window before closing it.
+    - timeout:
+        The timeout in seconds. to hold and display window before closing it.
     """
 
     __modifiers__ = Modifiers()
@@ -381,7 +371,7 @@ class LPR:
 
     __slots__ = (
         "source", "image", "tesseract", "title", "width",
-        "height", "x", "y", "delay", "plates"
+        "height", "x", "y", "timeout", "plates"
     )
 
     def __init__(
@@ -394,7 +384,7 @@ class LPR:
             height: Optional[int] = None,
             x: Optional[int] = None,
             y: Optional[int] = None,
-            delay: Optional[Union[int, float, dt.timedelta]] = None
+            timeout: Optional[Union[int, float, dt.timedelta]] = None
     ) -> None:
         """
         Writes the license plate data on the image to visualize it.
@@ -403,12 +393,12 @@ class LPR:
         :param source: The file to read the image data from.
         :param tesseract: The value to run the process  with tesseract.
         :param title: The title of the window.
-        :param delay: The amount of seconds to keep the window on the screen.
+        :param timeout: The amount of seconds to keep the window on the screen.
         :param width: The width of the window.
         :param height: The height of the window.
         :param x: The x position of the window.
         :param y: The y position of the window.
-        :param delay: The amount of seconds to keep the window on the screen.
+        :param timeout: The amount of seconds to keep the window on the screen.
 
         :return: The image object.
         """
@@ -420,7 +410,7 @@ class LPR:
         self.source = source
         self.title = title or self.TITLE
 
-        self.delay = delay or self.DELAY
+        self.timeout = timeout or self.DELAY
         self.x = x or self.X
         self.y = y or self.Y
         self.width = width or self.WIDTH
@@ -428,9 +418,7 @@ class LPR:
 
         self.tesseract = tesseract
 
-        self.image = configure_image_file_data(
-            source=source, image=image
-        )
+        self.image = image
 
         self.plates: Optional[LicencePlates] = None
     # end __init__
@@ -444,7 +432,9 @@ class LPR:
         :returns: The image object.
         """
 
-        return read_image_file(path=source or self.source)
+        self.image = read_image_file(path=source or self.source)
+
+        return self.image
         # end if
     # end read_image_file
 
@@ -469,32 +459,37 @@ class LPR:
             image=image or self.image
         )
 
+        self.image = self.image or image
+
         self.plates = read_license_plates(
-            image=image, tesseract=tesseract or self.tesseract,
+            image=image,
+            tesseract=tesseract or self.tesseract,
             source=source or self.source
         )
 
         return self.plates
     # end read_license_plates
 
-    def non_thread_visualization(
+    def show(
             self,
             title: Optional[str] = None,
             width: Optional[int] = None,
             height: Optional[int] = None,
             x: Optional[int] = None,
             y: Optional[int] = None,
-            delay: Optional[Union[int, float, dt.timedelta]] = None
+            timeout: Optional[Union[int, float, dt.timedelta]] = None,
+            block: Optional[bool] = True
     ) -> None:
         """
         Creates the image window.
 
         :param title: The title of the window.
-        :param delay: The amount of seconds to keep the window on the screen.
+        :param timeout: The amount of seconds to keep the window on the screen.
         :param width: The width of the window.
         :param height: The height of the window.
         :param x: The x position of the window.
         :param y: The y position of the window.
+        :param block: The value to block the execution.
         """
 
         if self.plates is None:
@@ -503,47 +498,16 @@ class LPR:
                 f"Use the '{self.read_license_plates}' "
                 f"method before visualizing the results."
             )
+
+        elif not self.plates:
+            warnings.warn(f"No license plates are present.")
         # end if
 
-        non_thread_visualization(
+        show(
             image=self.plates.processed,
-            delay=delay or self.delay, width=width or self.width,
+            timeout=timeout or self.timeout, width=width or self.width,
             height=height or self.height, title=title or self.title,
-            x=x or self.x, y=y or self.y
+            x=x or self.x, y=y or self.y, block=block
         )
-    # end none_thread_visualization
-
-    def visualize_results(
-            self,
-            title: Optional[str] = None,
-            width: Optional[int] = None,
-            height: Optional[int] = None,
-            x: Optional[int] = None,
-            y: Optional[int] = None,
-            delay: Optional[Union[int, float, dt.timedelta]] = None
-    ) -> threading.Thread:
-        """
-        Creates the image window.
-
-        :param title: The title of the window.
-        :param delay: The amount of seconds to keep the window on the screen.
-        :param width: The width of the window.
-        :param height: The height of the window.
-        :param x: The x position of the window.
-        :param y: The y position of the window.
-        """
-
-        process = threading.Thread(
-            target=self.non_thread_visualization,
-            kwargs=dict(
-                delay=delay or self.delay, width=width or self.width,
-                height=height or self.height, title=title or self.title,
-                x=x or self.x, y=y or self.y
-            )
-        )
-
-        process.start()
-
-        return process
-    # end visualize_results
+    # end show
 # end LPR
