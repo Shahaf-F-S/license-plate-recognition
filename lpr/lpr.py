@@ -4,7 +4,7 @@ import threading
 import datetime as dt
 import warnings
 from typing import (
-    Optional, Union, List, Iterable, ClassVar
+    Optional, Union, List, Iterable, ClassVar, overload
 )
 
 import numpy as np
@@ -128,7 +128,36 @@ class LicencePlates:
         self.plates = list(plates or [])
     # end __init__
 
-    def __getitem__(self, item: Union[slice, int]) -> Union[Iterable[LicencePlate], LicencePlate]:
+    try:
+        from typing import Self
+
+    except ImportError:
+        Self = Iterable[LicencePlate]
+    # end try
+
+    @overload
+    def __getitem__(self, item: int) -> LicencePlate:
+        """
+        Returns the items.
+
+        :param item: The slice item.
+
+        :return: The items in the object to get with the slice.
+        """
+    # end __getitem__
+
+    @overload
+    def __getitem__(self, item: slice) -> Self:
+        """
+        Returns the items.
+
+        :param item: The slice item.
+
+        :return: The items in the object to get with the slice.
+        """
+    # end __getitem__
+
+    def __getitem__(self, item: Union[slice, int]) -> Union[Self, LicencePlate]:
         """
         Returns the items.
 
@@ -140,7 +169,6 @@ class LicencePlates:
         data = self.plates[item]
 
         if isinstance(data, list):
-            # noinspection PyTypeChecker
             return type(self)(
                 image=self.image,
                 source=self.source,
