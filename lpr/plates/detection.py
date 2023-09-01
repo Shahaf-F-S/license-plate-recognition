@@ -8,16 +8,16 @@ import cv2
 
 from lpr.process.preparation import preprocess
 from lpr.characters import (
-    PossibleChar, find_matching_chars,
+    PossibleChar, find_matching_chars, detect_plate_chars,
     check_possible_char, distance_between_chars
 )
-from lpr.plates import PossiblePlate
+from lpr.plates import Plate
 
 __all__ = [
-    "detect_possible_plate"
+    "read_image_plates"
 ]
 
-def detect_possible_plate(image: np.array) -> List[PossiblePlate]:
+def read_image_plates(image: np.array) -> List[Plate]:
     """
     Operates the preprocessing of the image before the search for the lp
 
@@ -25,8 +25,6 @@ def detect_possible_plate(image: np.array) -> List[PossiblePlate]:
     """
 
     possible_plates = []
-
-    cv2.destroyAllWindows()
 
     img_thresh_scene = preprocess(image)
 
@@ -44,8 +42,8 @@ def detect_possible_plate(image: np.array) -> List[PossiblePlate]:
         # end if
     # end for
 
-    return possible_plates
-# end detect_possible_plate
+    return detect_plate_chars(possible_plates)
+# end read_image_plates
 
 def find_possible_chars(image: np.array) -> List[PossibleChar]:
     """
@@ -62,14 +60,10 @@ def find_possible_chars(image: np.array) -> List[PossibleChar]:
 
     possible_chars = []
 
-    possible_chars_count = 0
-
-    for i in range(0, len(contours)):
-        possible_char = PossibleChar(contours[i])
+    for contour in contours:
+        possible_char = PossibleChar(contour)
 
         if check_possible_char(possible_char):
-            possible_chars_count += 1
-
             possible_chars.append(possible_char)
         # end if
     # end for
@@ -78,7 +72,7 @@ def find_possible_chars(image: np.array) -> List[PossibleChar]:
 # end find_possible_chars
 
 # noinspection PyShadowingNames
-def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> PossiblePlate:
+def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Plate:
     """
     Operates the preprocessing of the image before the search for the lp
 
@@ -151,5 +145,16 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Possib
         img_rotated, (plate_width, plate_height), tuple(pt_plate_center)
     )
 
-    return PossiblePlate(plate=img_cropped, location=location)
+    thresh = preprocess(img_cropped)
+
+    thresh = cv2.resize(thresh, (0, 0), fx=1.6, fy=1.6)
+    _, thresh = cv2.threshold(
+        thresh, 0.0, 255.0,
+        cv2.THRESH_BINARY | cv2.THRESH_OTSU
+    )
+
+    return Plate(
+        image=image, plate=img_cropped,
+        location=location, thresh=thresh
+    )
 # end extract_plate

@@ -17,9 +17,8 @@ from lpr.interface import (
     write_plate_chars, write_plate_frame,
     create_image_window
 )
-from lpr.characters import detect_plate_chars
-from lpr.plates import detect_possible_plate, PossiblePlate
-from lpr.tesseract import tesseract_find_possible_plates
+from lpr.plates import read_image_plates, Plate
+from lpr.tesseract import tesseract_read_image_plates
 from lpr.process.image import (
     read_image_file, configure_image_file_data
 )
@@ -31,8 +30,11 @@ __all__ = [
     "read_license_plates",
     "LicencePlate",
     "LicencePlates",
-    "LPR"
+    "LPR",
+    "TESSERACT"
 ]
+
+TESSERACT = True
 
 @define(repr=False)
 @represent
@@ -43,7 +45,7 @@ class LicencePlate:
     The constractor parameters:
 
     - source:
-        A path to a source image file with a license plate to detect and read.
+        A path to a source image file with a license plate to find_image_plates_locations and read.
 
     - image:
         A numpy array to contain the data of an image to process_thresh.
@@ -59,10 +61,10 @@ class LicencePlate:
     """
 
     __modifiers__: ClassVar[Modifiers] = Modifiers(
-        excluded=["image", "processed_image"]
+        excluded=["image", "processed"]
     )
 
-    plate: PossiblePlate
+    plate: Plate
     image: np.ndarray
     processed: np.ndarray
     source: Optional[str] = None
@@ -76,7 +78,7 @@ class LicencePlates:
     The constractor parameters:
 
     - source:
-        A path to a source image file with a license plate to detect and read.
+        A path to a source image file with a license plate to find_image_plates_locations and read.
 
     - image:
         A numpy array to contain the data of an image to process_thresh.
@@ -204,9 +206,9 @@ class LicencePlates:
 
 def find_possible_plates(
         source: Optional[str] = None,
-        image: Optional[str] = None,
+        image: Optional[np.ndarray] = None,
         tesseract: Optional[bool] = False
-) -> List[PossiblePlate]:
+) -> List[Plate]:
     """
     Reads the license plate from the image data.
 
@@ -220,12 +222,10 @@ def find_possible_plates(
     image = configure_image_file_data(source=source, image=image)
 
     if tesseract:
-        possible_plates = tesseract_find_possible_plates(image=image)
+        possible_plates = tesseract_read_image_plates(image=image)
 
     else:
-        possible_plates = detect_plate_chars(
-            possible_plates=detect_possible_plate(image=image)
-        )
+        possible_plates = read_image_plates(image=image)
 
         possible_plates.sort(
             key=lambda plate: len(plate.chars), reverse=True
@@ -242,7 +242,7 @@ def find_possible_plates(
     return possible_plates
 # end find_possible_plates
 
-def write_plate(image: np.ndarray, plate: PossiblePlate) -> np.ndarray:
+def write_plate(image: np.ndarray, plate: Plate) -> np.ndarray:
     """
     Writes the license plate data on the image to visualize it.
 
@@ -260,8 +260,8 @@ def write_plate(image: np.ndarray, plate: PossiblePlate) -> np.ndarray:
 
 def read_license_plates(
         source: Optional[str] = None,
-        image: Optional[str] = None,
-        tesseract: Optional[bool] = False
+        image: Optional[np.ndarray] = None,
+        tesseract: Optional[bool] = None
 ) -> LicencePlates:
     """
     Main function of the license plate recognition module
@@ -275,11 +275,17 @@ def read_license_plates(
 
     image = configure_image_file_data(source=source, image=image)
 
+    auto = tesseract is None
+
+    if auto:
+        tesseract = TESSERACT
+    # end if
+
     possible_plates = find_possible_plates(
         image=image, tesseract=tesseract
     )
 
-    if not possible_plates:
+    if auto and (not possible_plates):
         possible_plates = find_possible_plates(
             image=image, tesseract=not tesseract
         )
@@ -376,7 +382,7 @@ class LPR:
     The constractor parameters:
 
     - source:
-        A path to a source image file with a license plate to detect and read.
+        A path to a source image file with a license plate to find_image_plates_locations and read.
 
     - image:
         A numpy array to contain the data of an image to process_thresh.
@@ -395,7 +401,7 @@ class LPR:
 
     TITLE = "detected"
 
-    TESSERACT = True
+    TESSERACT = None
 
     __slots__ = (
         "source", "image", "tesseract", "title", "width",

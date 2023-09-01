@@ -1,17 +1,17 @@
 # definition.py
 
-from typing import Tuple, Optional
+from typing import Optional
 
 import numpy as np
 
 from represent import represent, Modifiers
 
 __all__ = [
-    "PossiblePlate"
+    "Plate"
 ]
 
 @represent
-class PossiblePlate:
+class Plate:
     """The class to represent a possible plate"""
 
     __modifiers__ = Modifiers(
@@ -28,7 +28,7 @@ class PossiblePlate:
             image: Optional[np.ndarray] = None,
             plate: Optional[np.ndarray] = None,
             thresh: Optional[np.ndarray] = None,
-            location: Optional[Tuple[Tuple[int, int], Tuple[int, int], float]] = None,
+            location: Optional[np.ndarray] = None,
             chars: Optional[str] = None
     ) -> None:
         """
@@ -54,4 +54,4 @@ class PossiblePlate:
         self.location = location
         self.chars = chars
     # end constructor
-# end PossiblePlate
+# end Plate

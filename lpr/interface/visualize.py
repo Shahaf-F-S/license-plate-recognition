@@ -8,7 +8,7 @@ import numpy as np
 import cv2
 
 from lpr.definition import Colors
-from lpr.plates import PossiblePlate
+from lpr.plates import Plate
 
 __all__ = [
     "write_plate_frame",
@@ -139,7 +139,7 @@ def create_image_window(
 
 def write_plate_frame(
         image: np.array,
-        plate: PossiblePlate,
+        plate: Plate,
         color: Optional[Tuple[int, int, int]] = Colors.GREEN
 ) -> np.ndarray:
     """
@@ -178,7 +178,7 @@ def write_plate_frame(
 
 def write_plate_chars(
         image: np.array,
-        plate: PossiblePlate,
+        plate: Plate,
         color: Optional[Tuple[int, int, int]] = Colors.GREEN
 ) -> np.ndarray:
     """
@@ -198,6 +198,7 @@ def write_plate_chars(
     font_scale = float(plate_height) / 45.0
     font_thickness = int(font_scale * 2.5)
 
+    # noinspection PyTypeChecker
     cv2.putText(
         image, plate.chars,
         (plate.location[0][0], plate.location[1][1] - 5),

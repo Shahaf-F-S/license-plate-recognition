@@ -11,19 +11,20 @@ def main() -> None:
     """Tests the program."""
 
     source = "images"
+    destination = "processed"
 
     repeat = True
 
     for file_name in os.listdir(source):
         name, extension = file_name.split(".")
 
-        if os.path.exists(f"processed/{name}") and (not repeat):
+        if os.path.exists(f"{destination}/{name}") and (not repeat):
             continue
         # end if
 
         tesseract_lpr = LPR(source=f"{source}\\{file_name}")
 
-        tesseract_lpr.read_license_plates(tesseract=True)
+        tesseract_lpr.read_license_plates()
 
         for lp in tesseract_lpr.plates:
             print(f"license plate ({tesseract_lpr.source}): {lp.plate.chars}")
@@ -33,10 +34,10 @@ def main() -> None:
 
         save_image(
             image=tesseract_lpr.plates.processed,
-            path=f"processed/{name}/detected.{extension}"
+            path=f"{destination}/{name}/detected.{extension}"
         )
 
-        with open(f"processed/{name}/plates.pkl", "wb") as file:
+        with open(f"{destination}/{name}/plates.pkl", "wb") as file:
             pickle.dump(tesseract_lpr.plates, file)
         # end open
 

@@ -1,6 +1,6 @@
 # detection.py
 
-from typing import Optional, List, Tuple
+from typing import Optional, List, Tuple, TypeVar, Iterable
 import math
 
 import cv2
@@ -8,9 +8,8 @@ import numpy as np
 
 from lpr.characters import PossibleChar
 from lpr.definition import AreasDimensions, Colors
-from lpr.plates import PossiblePlate
+from lpr.plates import Plate
 from lpr.process.model import k_nearest_model
-from lpr.process.preparation import preprocess
 
 __all__ = [
     "detect_plate_chars",
@@ -19,7 +18,9 @@ __all__ = [
     "distance_between_chars"
 ]
 
-def detect_plate_chars(possible_plates: List[PossiblePlate]) -> List[PossiblePlate]:
+_P = TypeVar("_P", Iterable[Plate], Iterable[Plate])
+
+def detect_plate_chars(possible_plates: _P) -> _P:
     """
     operates the chars' detection on the found license plates
 
@@ -29,16 +30,6 @@ def detect_plate_chars(possible_plates: List[PossiblePlate]) -> List[PossiblePla
     """
 
     for possible_plate in possible_plates:
-        possible_plate.thresh = preprocess(possible_plate.plate)
-
-        possible_plate.thresh = cv2.resize(
-            possible_plate.thresh, (0, 0), fx=1.6, fy=1.6
-        )
-        threshold_value, possible_plate.thresh = cv2.threshold(
-            possible_plate.thresh, 0.0, 255.0,
-            cv2.THRESH_BINARY | cv2.THRESH_OTSU
-        )
-
         possible_chars = find_possible_chars_in_plate(possible_plate.thresh)
         matching_chars_container = find_matching_chars(possible_chars)
 
