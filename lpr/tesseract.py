@@ -15,7 +15,9 @@ from lpr.plates import Plate
 from lpr.definition.colors import Colors
 
 __all__ = [
-    "tesseract_read_image_plates"
+    "tesseract_read_image_plates",
+    "tesseract_find_image_plates",
+    "tesseract_read_plates"
 ]
 
 def order_points(points: np.ndarray) -> np.ndarray:

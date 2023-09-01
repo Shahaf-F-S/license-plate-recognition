@@ -3,45 +3,45 @@
 import os
 import pickle
 
-import cv2
-
 from lpr import LPR, save_image
+
+SOURCE = "images"
+DESTINATION = "processed"
+
+REPEAT = True
+
+WIDTH = 700
 
 def main() -> None:
     """Tests the program."""
 
-    source = "images"
-    destination = "processed"
-
-    repeat = True
-
-    for file_name in os.listdir(source):
+    for file_name in os.listdir(SOURCE):
         name, extension = file_name.split(".")
 
-        if os.path.exists(f"{destination}/{name}") and (not repeat):
+        if os.path.exists(f"{DESTINATION}/{name}") and (not REPEAT):
             continue
         # end if
 
-        tesseract_lpr = LPR(source=f"{source}\\{file_name}")
+        lpr = LPR(source=f"{SOURCE}\\{file_name}")
 
-        tesseract_lpr.read_license_plates()
+        lpr.read_license_plates(tesseract=False)
 
-        for lp in tesseract_lpr.plates:
-            print(f"license plate ({tesseract_lpr.source}): {lp.plate.chars}")
+        for lp in lpr.plates:
+            print(f"license plate ({lpr.source}): {lp.plate.chars}")
         # end if
 
-        tesseract_lpr.show(width=700)
+        lpr.show(width=WIDTH)
 
         save_image(
-            image=tesseract_lpr.plates.processed,
-            path=f"{destination}/{name}/detected.{extension}"
+            image=lpr.plates.processed,
+            path=f"{DESTINATION}/{name}/detected.{extension}"
         )
 
-        with open(f"{destination}/{name}/plates.pkl", "wb") as file:
-            pickle.dump(tesseract_lpr.plates, file)
+        with open(f"{DESTINATION}/{name}/plates.pkl", "wb") as file:
+            pickle.dump(lpr.plates, file)
         # end open
 
-        cv2.waitKey(0)
+        lpr.wait_key()
     # end for
 # end main
 

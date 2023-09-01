@@ -1,7 +1,7 @@
 # detection.py
 
 import math
-from typing import List
+from typing import List, Iterable, TypeVar
 
 import numpy as np
 import cv2
@@ -14,10 +14,12 @@ from lpr.characters import (
 from lpr.plates import Plate
 
 __all__ = [
-    "read_image_plates"
+    "read_image_plates",
+    "read_plates",
+    "find_image_plates"
 ]
 
-def read_image_plates(image: np.array) -> List[Plate]:
+def find_image_plates(image: np.array) -> List[Plate]:
     """
     Operates the preprocessing of the image before the search for the lp
 
@@ -42,7 +44,29 @@ def read_image_plates(image: np.array) -> List[Plate]:
         # end if
     # end for
 
-    return detect_plate_chars(possible_plates)
+    return possible_plates
+# end read_image_plates
+
+_P = TypeVar("_P", Iterable[Plate], Iterable[Plate])
+
+def read_plates(plates: _P) -> _P:
+    """
+    Operates the preprocessing of the image before the search for the lp
+
+    :param plates: The plate objects.
+    """
+
+    return detect_plate_chars(plates)
+# end read_image_plates
+
+def read_image_plates(image: np.array) -> List[Plate]:
+    """
+    Operates the preprocessing of the image before the search for the lp
+
+    :param image: The original image object.
+    """
+
+    return read_plates(find_image_plates(image))
 # end read_image_plates
 
 def find_possible_chars(image: np.array) -> List[PossibleChar]:

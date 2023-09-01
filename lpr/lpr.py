@@ -8,6 +8,7 @@ from typing import (
 )
 
 import numpy as np
+import cv2
 
 from attrs import define
 
@@ -17,8 +18,10 @@ from lpr.interface import (
     write_plate_chars, write_plate_frame,
     create_image_window
 )
-from lpr.plates import read_image_plates, Plate
-from lpr.tesseract import tesseract_read_image_plates
+from lpr.plates import Plate, read_plates, find_image_plates
+from lpr.tesseract import (
+    tesseract_read_image_plates, tesseract_find_image_plates
+)
 from lpr.process.image import (
     read_image_file, configure_image_file_data
 )
@@ -225,18 +228,11 @@ def find_possible_plates(
         possible_plates = tesseract_read_image_plates(image=image)
 
     else:
-        possible_plates = read_image_plates(image=image)
-
-        possible_plates.sort(
-            key=lambda plate: len(plate.chars), reverse=True
+        possible_plates = read_plates(
+            tesseract_find_image_plates(image) or find_image_plates(image)
         )
 
-        try:
-            possible_plates = possible_plates[:1]
-
-        except IndexError:
-            pass
-        # end try
+        possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
     # end if
 
     return possible_plates
@@ -544,4 +540,17 @@ class LPR:
             x=x or self.x, y=y or self.y, block=block
         )
     # end show
+
+    @staticmethod
+    def wait_key(delay: Optional[int] = 0) -> int:
+        """
+        Waits for a key press or the delay.
+
+        :param delay: The time to wait in milliseconds.
+
+        :return: The pressed key ord.
+        """
+
+        return cv2.waitKey(delay)
+    # end wait_key
 # end LPR

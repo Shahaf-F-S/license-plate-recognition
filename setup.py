@@ -30,7 +30,7 @@ def main() -> None:
         requirements="requirements.txt",
         dev_requirements="requirements-dev.txt",
         name='license-plate-recognition',
-        version='1.2.0',
+        version='1.3.0',
         description=(
             "A module powered by Machine-Learning algorithms "
             "designed to detect, recognize and read license "
