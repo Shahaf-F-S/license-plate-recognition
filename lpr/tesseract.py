@@ -209,10 +209,10 @@ def adjust_image(
     )
     hist_size = len(hist)
 
-    accumulator = [float(hist[0])]
+    accumulator = [float(hist[0][0])]
 
     for index in range(1, hist_size):
-        accumulator.append(accumulator[index - 1] + float(hist[index]))
+        accumulator.append(accumulator[index - 1] + float(hist[index][0]))
     # end for
 
     maximum = accumulator[-1]
