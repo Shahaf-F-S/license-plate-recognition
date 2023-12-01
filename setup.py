@@ -16,7 +16,6 @@ def main() -> None:
 
     setup(
         package="lpr",
-        project="pyproject.toml",
         exclude=[
             "__pycache__",
             "*.pyc"
