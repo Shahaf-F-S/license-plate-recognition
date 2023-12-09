@@ -40,7 +40,6 @@ def order_points(points: np.ndarray) -> np.ndarray:
     rect[3] = points[np.argmax(diff)]
 
     return rect
-# end order_points
 
 def transform_points(image: np.ndarray, points: np.ndarray) -> np.ndarray:
     """
@@ -61,19 +60,18 @@ def transform_points(image: np.ndarray, points: np.ndarray) -> np.ndarray:
 
     height_a = np.sqrt(((tr[0] - br[0]) ** 2) + ((tr[1] - br[1]) ** 2))
     height_b = np.sqrt(((tl[0] - bl[0]) ** 2) + ((tl[1] - bl[1]) ** 2))
-    maxHeight = max(int(height_a), int(height_b))
+    max_height = max(int(height_a), int(height_b))
 
     dst = np.array([
         [0, 0],
         [max_width - 1, 0],
-        [max_width - 1, maxHeight - 1],
-        [0, maxHeight - 1]], dtype="float32")
+        [max_width - 1, max_height - 1],
+        [0, max_height - 1]], dtype="float32")
 
-    M = cv2.getPerspectiveTransform(rect, dst)
-    warped = cv2.warpPerspective(image, M, (max_width, maxHeight))
+    m = cv2.getPerspectiveTransform(rect, dst)
+    warped = cv2.warpPerspective(image, m, (max_width, max_height))
 
     return warped
-# end transform_points
 
 def find_image_plates_locations(image: np.ndarray) -> Tuple[List[np.ndarray], List[np.ndarray]]:
     """
@@ -108,9 +106,9 @@ def find_image_plates_locations(image: np.ndarray) -> Tuple[List[np.ndarray], Li
         x, y, w, h = cv2.boundingRect(cnt)
 
         if (
-                ((h * 6) > w > (2 * h)) and
-                (h > (0.1 * w)) and
-                ((w * h) > (input_height * input_width * 0.0001))
+            ((h * 6) > w > (2 * h)) and
+            (h > (0.1 * w)) and
+            ((w * h) > (input_height * input_width * 0.0001))
         ):
             crop_img = image[y:y + h, x - round(w / 10):x]
             crop_img = crop_img.astype('uint8')
@@ -125,7 +123,6 @@ def find_image_plates_locations(image: np.ndarray) -> Tuple[List[np.ndarray], Li
 
             except Exception:
                 bleu_summation = 0
-            # end try
 
             if bleu_summation > 550:
                 gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -158,13 +155,11 @@ def find_image_plates_locations(image: np.ndarray) -> Tuple[List[np.ndarray], Li
                         x2, y2, w2, h2 = cv2.boundingRect(c)
 
                         if (
-                                ((w2 * h2) > (h * w * 0.01)) and
-                                (h2 > w2) and
-                                (area2 < (h * w * 0.9))
+                            ((w2 * h2) > (h * w * 0.01)) and
+                            (h2 > w2) and
+                            (area2 < (h * w * 0.9))
                         ):
                             chars += 1
-                        # end if
-                    # end for
 
                     if 20 > chars > 4:
                         rect = cv2.minAreaRect(cnt)
@@ -180,14 +175,8 @@ def find_image_plates_locations(image: np.ndarray) -> Tuple[List[np.ndarray], Li
                             image, [box],
                             0, Colors.GREEN, 2
                         )
-                    # end if
-                # end if
-            # end if
-        # end if
-    # end for
 
     return crops, locations
-# end find_image_plates_locations
 
 def adjust_image(
         image: np.ndarray, factor: Optional[int] = 0.10
@@ -213,7 +202,6 @@ def adjust_image(
 
     for index in range(1, hist_size):
         accumulator.append(accumulator[index - 1] + float(hist[index][0]))
-    # end for
 
     maximum = accumulator[-1]
 
@@ -225,13 +213,11 @@ def adjust_image(
 
     while accumulator[minimum_gray] < factor:
         minimum_gray += 1
-    # end while
 
     maximum_gray = hist_size - 1
 
     while accumulator[maximum_gray] >= (maximum - factor):
         maximum_gray -= 1
-    # end while
 
     alpha = 255 / (maximum_gray - minimum_gray)
     beta = - minimum_gray * alpha
@@ -239,7 +225,6 @@ def adjust_image(
     auto_result = cv2.convertScaleAbs(image, alpha=alpha, beta=beta)
 
     return auto_result, alpha, beta
-# end adjust_image
 
 def process_thresh(image: np.ndarray) -> np.ndarray:
     """
@@ -259,7 +244,6 @@ def process_thresh(image: np.ndarray) -> np.ndarray:
     )
 
     return thresh
-# end process_thresh
 
 def tesseract_find_image_plates(image: np.ndarray) -> List[Plate]:
     """
@@ -278,7 +262,6 @@ def tesseract_find_image_plates(image: np.ndarray) -> List[Plate]:
             thresh=process_thresh(crop), location=location
         ) for crop, location in zip(crops, locations)
     ]
-# end find_plates
 
 def clean_lp(lp: str) -> str:
     """
@@ -310,11 +293,8 @@ def clean_lp(lp: str) -> str:
     for char in special_characters:
         if char in lp:
             lp = lp.replace(char, '')
-        # end if
-    # end for
 
     return lp
-# end clean_lp
 
 def run_tesseract(
         source: Union[str, Path],
@@ -331,14 +311,12 @@ def run_tesseract(
 
     if scripts is None:
         scripts = tesseract()
-    # end if
 
     run_silent_command(
         f'{scripts}/tesseract.exe '
         f'{source} {destination.replace(".txt", "")} '
         f'-l eng --psm 6 --dpi 300 --oem 1'
     )
-# end run_tesseract
 
 _P = TypeVar("_P", Iterable[Plate], Iterable[Plate])
 
@@ -357,11 +335,9 @@ def tesseract_read_plates(
     for plate in plates:
         with tempfile.TemporaryFile(suffix=".jpg") as file:
             image_temp = file.name
-        # end TemporaryFile
 
         with tempfile.TemporaryFile(suffix=".txt") as file:
             lp_temp = file.name
-        # end TemporaryFile
 
         cv2.imwrite(image_temp, plate.thresh)
 
@@ -373,17 +349,13 @@ def tesseract_read_plates(
 
         while not os.path.exists(lp_temp):
             pass
-        # end while
 
         while True:
             with open(lp_temp, 'r') as file:
                 chars = clean_lp(file.read())
-            # end open
 
             if chars:
                 break
-            # end if
-        # end while
 
         while os.path.exists(image_temp):
             try:
@@ -391,8 +363,6 @@ def tesseract_read_plates(
 
             except PermissionError:
                 pass
-            # end try
-        # end while
 
         while os.path.exists(lp_temp):
             try:
@@ -400,14 +370,10 @@ def tesseract_read_plates(
 
             except PermissionError:
                 pass
-            # end try
-        # end while
 
         plate.chars = chars
-    # end for
 
     return plates
-# end tesseract_read_image_plates
 
 def tesseract_read_image_plates(
         image: np.ndarray,
@@ -428,4 +394,3 @@ def tesseract_read_image_plates(
             scripts=scripts
         )
     )
-# end tesseract_read_image_plates
