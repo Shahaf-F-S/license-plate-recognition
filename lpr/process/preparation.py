@@ -31,7 +31,6 @@ def preprocess(image: np.array) -> np.ndarray:
         cv2.THRESH_BINARY_INV, Dimensions.ADAPTIVE_THRESH_BLOCK_SIZE,
         Dimensions.ADAPTIVE_THRESH_WEIGHT
     )
-# end preprocess
 
 def grayscale_image(image: np.array) -> np.array:
     """
@@ -41,7 +40,6 @@ def grayscale_image(image: np.array) -> np.array:
     """
 
     return cv2.split(cv2.cvtColor(image, cv2.COLOR_BGR2HSV))[-1]
-# end grayscale_image
 
 def maximize_contrast(image: np.array) -> np.array:
     """
@@ -59,4 +57,3 @@ def maximize_contrast(image: np.array) -> np.array:
     img_max_contrast = cv2.subtract(img_grayscale_top_hat, img_black_hat)
 
     return img_max_contrast
-# end maximize_contrast

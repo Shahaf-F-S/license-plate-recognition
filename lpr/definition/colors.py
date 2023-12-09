@@ -12,4 +12,3 @@ class Colors:
     YELLOW = (0.0, 255.0, 255.0)
     GREEN = (0.0, 255.0, 0.0)
     RED = (0.0, 0.0, 255.0)
-# end ColorsDefinition

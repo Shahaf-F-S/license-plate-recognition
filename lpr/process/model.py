@@ -23,7 +23,6 @@ def load_nupy_text_file(file: str) -> np.array:
     """
 
     return np.loadtxt(file, np.float32)
-# end load_nupy_text_file
 
 def load_model(
         flattened: Optional[str] = None,
@@ -42,11 +41,9 @@ def load_model(
 
     if (flattened is None) or (not os.path.exists(flattened)):
         flattened = f"{location}\\flattened_images.txt"
-    # end if
 
     if (classifications is None) or (not os.path.exists(classifications)):
         classifications = f"{location}\\classifications.txt"
-    # end if
 
     npa_classifications = load_nupy_text_file(file=classifications)
     npa_flattened_images = load_nupy_text_file(file=flattened)
@@ -64,6 +61,5 @@ def load_model(
     )
 
     return model
-# end load_model
 
 k_nearest_model = load_model()

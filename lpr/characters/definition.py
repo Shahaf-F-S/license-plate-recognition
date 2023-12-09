@@ -41,5 +41,3 @@ class PossibleChar:
         self.y_center = (self.y_position + self.y_position + self.height) / 2
         self.diagonal_size = math.sqrt((self.width ** 2) + (self.height ** 2))
         self.aspect_ratio = float(self.width) / float(self.height)
-    # end constructor
-# end PossibleChar

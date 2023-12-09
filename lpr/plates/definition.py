@@ -46,12 +46,9 @@ class Plate:
                 np.min(location[:, 1]):np.max(location[:, 1]),
                 np.min(location[:, 0]):np.max(location[:, 0])
             ]
-        # end if
 
         self.image = image
         self.plate = plate
         self.thresh = thresh
         self.location = location
         self.chars = chars
-    # end constructor
-# end Plate

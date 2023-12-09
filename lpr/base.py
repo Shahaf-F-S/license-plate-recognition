@@ -25,18 +25,14 @@ def root() -> str:
 
         else:
             raise KeyError
-        # end if
 
     except KeyError:
         if os.getcwd() not in (
             path := str(Path(__file__).parent)
         ):
             path = os.getcwd()
-        # end if
-    # end try
 
     return str(path)
-# end root
 
 def source() -> str:
     """
@@ -46,7 +42,6 @@ def source() -> str:
     """
 
     return str(Path(root()) / Path("source"))
-# end source
 
 def dataset() -> str:
     """
@@ -56,7 +51,6 @@ def dataset() -> str:
     """
 
     return str(Path(source()) / Path("dataset"))
-# end dataset
 
 def tesseract() -> str:
     """
@@ -66,7 +60,6 @@ def tesseract() -> str:
     """
 
     return str(Path(source()) / Path("tesseract"))
-# end tesseract
 
 def run_silent_command(command: str) -> None:
     """
@@ -76,4 +69,3 @@ def run_silent_command(command: str) -> None:
     """
 
     subprocess.run(list(command.split(" ")), capture_output=True)
-# end run_silent_command

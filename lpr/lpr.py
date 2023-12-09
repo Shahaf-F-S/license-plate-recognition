@@ -72,7 +72,6 @@ class LicencePlate:
     processed: np.ndarray
     source: Optional[str] = None
     tesseract: bool = False
-# end LicencePlates
 
 class LicencePlates:
     """
@@ -131,14 +130,12 @@ class LicencePlates:
         self.image = image
 
         self.plates = list(plates or [])
-    # end __init__
 
     try:
         from typing import Self
 
     except ImportError:
         Self = Iterable[LicencePlate]
-    # end try
 
     @overload
     def __getitem__(self, item: int) -> LicencePlate:
@@ -149,7 +146,6 @@ class LicencePlates:
 
         :return: The items in the object to get with the slice.
         """
-    # end __getitem__
 
     @overload
     def __getitem__(self, item: slice) -> Self:
@@ -160,7 +156,6 @@ class LicencePlates:
 
         :return: The items in the object to get with the slice.
         """
-    # end __getitem__
 
     def __getitem__(self, item: Union[slice, int]) -> Union[Self, LicencePlate]:
         """
@@ -181,10 +176,8 @@ class LicencePlates:
                 plates=data,
                 tesseract=self.tesseract
             )
-        # end if
 
         return data
-    # end __getitem__
 
     def __len__(self) -> int:
         """
@@ -194,7 +187,6 @@ class LicencePlates:
         """
 
         return len(self.plates)
-    # end __len__
 
     def __iter__(self) -> Iterable[LicencePlate]:
         """
@@ -204,8 +196,6 @@ class LicencePlates:
         """
 
         yield from self.plates
-    # end __iter__
-# end LicencePlates
 
 def find_possible_plates(
         source: Optional[str] = None,
@@ -233,10 +223,8 @@ def find_possible_plates(
         )
 
         possible_plates.sort(key=lambda plate: len(plate.chars), reverse=True)
-    # end if
 
     return possible_plates
-# end find_possible_plates
 
 def write_plate(image: np.ndarray, plate: Plate) -> np.ndarray:
     """
@@ -252,7 +240,6 @@ def write_plate(image: np.ndarray, plate: Plate) -> np.ndarray:
         image=write_plate_frame(image, plate),
         plate=plate
     )
-# end write_plate
 
 def read_license_plates(
         source: Optional[str] = None,
@@ -275,7 +262,6 @@ def read_license_plates(
 
     if auto:
         tesseract = TESSERACT
-    # end if
 
     possible_plates = find_possible_plates(
         image=image, tesseract=tesseract
@@ -285,7 +271,6 @@ def read_license_plates(
         possible_plates = find_possible_plates(
             image=image, tesseract=not tesseract
         )
-    # end if
 
     possible_plates = [plate for plate in possible_plates if plate.chars]
 
@@ -304,11 +289,9 @@ def read_license_plates(
         processed_images[possible_plate] = (
             write_plate(image=image, plate=possible_plate)
         )
-    # end for
 
     if total_processed_image is None:
         total_processed_image = image
-    # end if
 
     plates = [
         LicencePlate(
@@ -324,7 +307,6 @@ def read_license_plates(
         processed=total_processed_image,
         tesseract=tesseract, source=source
     )
-# end read_license_plates
 
 def show(
         image: np.array,
@@ -363,8 +345,6 @@ def show(
                 height=height, title=title, x=x, y=y
             )
         ).start()
-    # end if
-# end show
 
 @represent
 class LPR:
@@ -435,7 +415,6 @@ class LPR:
 
         if tesseract is None:
             tesseract = self.TESSERACT
-        # end if
 
         self.source = source
         self.title = title or self.TITLE
@@ -451,7 +430,6 @@ class LPR:
         self.image = image
 
         self.plates: Optional[LicencePlates] = None
-    # end __init__
 
     def read_image_file(self, source: Optional[str] = None) -> np.ndarray:
         """
@@ -465,8 +443,6 @@ class LPR:
         self.image = read_image_file(path=source or self.source)
 
         return self.image
-        # end if
-    # end read_image_file
 
     def read_license_plates(
             self,
@@ -498,7 +474,6 @@ class LPR:
         )
 
         return self.plates
-    # end read_license_plates
 
     def show(
             self,
@@ -531,7 +506,6 @@ class LPR:
 
         elif not self.plates:
             warnings.warn(f"No license plates are present.")
-        # end if
 
         show(
             image=self.plates.processed,
@@ -539,7 +513,6 @@ class LPR:
             height=height or self.height, title=title or self.title,
             x=x or self.x, y=y or self.y, block=block
         )
-    # end show
 
     @staticmethod
     def wait_key(delay: Optional[int] = 0) -> int:
@@ -552,5 +525,3 @@ class LPR:
         """
 
         return cv2.waitKey(delay)
-    # end wait_key
-# end LPR

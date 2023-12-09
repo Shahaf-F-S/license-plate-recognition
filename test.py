@@ -20,7 +20,6 @@ def main() -> None:
 
         if os.path.exists(f"{DESTINATION}/{name}") and (not REPEAT):
             continue
-        # end if
 
         lpr = LPR(source=f"{SOURCE}\\{file_name}")
 
@@ -28,7 +27,6 @@ def main() -> None:
 
         for lp in lpr.plates:
             print(f"license plate ({lpr.source}): {lp.plate.chars}")
-        # end if
 
         lpr.show(width=WIDTH)
 
@@ -39,12 +37,8 @@ def main() -> None:
 
         with open(f"{DESTINATION}/{name}/plates.pkl", "wb") as file:
             pickle.dump(lpr.plates, file)
-        # end open
 
         lpr.wait_key()
-    # end for
-# end main
 
 if __name__ == "__main__":
     main()
-# end if

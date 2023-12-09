@@ -37,7 +37,6 @@ def detect_plate_chars(possible_plates: _P) -> _P:
             possible_plate.chars = ""
 
             continue
-        # end if
 
         for i in range(0, len(matching_chars_container)):
             matching_chars_container[i].sort(
@@ -46,7 +45,6 @@ def detect_plate_chars(possible_plates: _P) -> _P:
             matching_chars_container[i] = (
                 remove_inner_overlapping_chars(matching_chars_container[i])
             )
-        # end for
 
         longest_chars_length = 0
         i = 0
@@ -55,15 +53,12 @@ def detect_plate_chars(possible_plates: _P) -> _P:
             longest_chars_length = max(
                 longest_chars_length, len(matching_chars_container[i])
             )
-        # end for
 
         possible_plate.chars = recognize_chars_in_plate(
             possible_plate.thresh, matching_chars_container[i]
         )
-    # end for
 
     return possible_plates
-# end detect_plate_chars
 
 def find_possible_chars_in_plate(image: np.array) -> List[PossibleChar]:
     """
@@ -85,11 +80,8 @@ def find_possible_chars_in_plate(image: np.array) -> List[PossibleChar]:
 
         if check_possible_char(possible_char):
             possible_chars.append(possible_char)
-        # end if
-    # end if
 
     return possible_chars
-# end find_possible_chars_in_plate
 
 def check_possible_char(possible_char: PossibleChar) -> bool:
     """
@@ -110,7 +102,6 @@ def check_possible_char(possible_char: PossibleChar) -> bool:
             AreasDimensions.MAX_ASPECT_RATIO
         )
     )
-# end check_if_possible_char
 
 def find_matching_chars(possible_chars: List[PossibleChar]) -> List[List[PossibleChar]]:
     """
@@ -135,7 +126,6 @@ def find_matching_chars(possible_chars: List[PossibleChar]) -> List[List[Possibl
             AreasDimensions.MIN_NUMBER_OF_MATCHING_CHARS
         ):
             continue
-        # end if
 
         matching_chars_container.append(matching_chars)
 
@@ -143,13 +133,10 @@ def find_matching_chars(possible_chars: List[PossibleChar]) -> List[List[Possibl
             list(set(possible_chars) - set(matching_chars))
         ):
             matching_chars_container.append(recursive_matching_chars)
-        # end for
 
         break
-    # end for
 
     return matching_chars_container
-# end find_list_of_lists_of_matching_chars
 
 def matching_possible_chars(
         possible_char: PossibleChar, possible_chars: List[PossibleChar]
@@ -168,7 +155,6 @@ def matching_possible_chars(
     for possible_matching_char in possible_chars:
         if possible_matching_char == possible_char:
             continue
-        # end if
 
         chars_dis = distance_between_chars(
             possible_char, possible_matching_char
@@ -203,11 +189,8 @@ def matching_possible_chars(
         ):
 
             matching_chars.append(possible_matching_char)
-        # end if
-    # end for
 
     return matching_chars  # return result
-# end find_list_of_matching_chars
 
 def distance_between_chars(first_char: PossibleChar, second_char: PossibleChar) -> float:
     """
@@ -223,7 +206,6 @@ def distance_between_chars(first_char: PossibleChar, second_char: PossibleChar) 
     y = abs(first_char.y_center - second_char.y_center)
 
     return math.sqrt((x ** 2) + (y ** 2))
-# end distance_between_chars
 
 def angle_between_chars(first_char: PossibleChar, second_char: PossibleChar) -> float:
     """
@@ -247,10 +229,8 @@ def angle_between_chars(first_char: PossibleChar, second_char: PossibleChar) -> 
 
     else:
         rad_angle = 1.5708
-    # end if
 
     return rad_angle * (180.0 / math.pi)
-# end angle_between_chars
 
 def remove_inner_overlapping_chars(matching_chars: List[PossibleChar]) -> List[PossibleChar]:
     """
@@ -276,20 +256,12 @@ def remove_inner_overlapping_chars(matching_chars: List[PossibleChar]) -> List[P
                     if current_char.area < other_char.area:
                         if current_char in matching_chars_inner_removed:
                             matching_chars_inner_removed.remove(current_char)
-                        # end if
 
                     else:
                         if other_char in matching_chars_inner_removed:
                             matching_chars_inner_removed.remove(other_char)
-                        # end if
-                    # end if
-                # end if
-            # end if
-        # end for
-    # end for
 
     return matching_chars_inner_removed
-# end remove_inner_overlapping_chars
 
 def recognize_chars_in_plate(
         image: np.array,
@@ -310,7 +282,6 @@ def recognize_chars_in_plate(
 
     if model is None:
         model = k_nearest_model
-    # end if
 
     chars = ""
 
@@ -359,7 +330,5 @@ def recognize_chars_in_plate(
         )
 
         chars += str(chr(int(npa_results[0][0])))
-    # end for
 
     return chars
-# end recognize_chars_in_plate

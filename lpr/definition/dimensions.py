@@ -24,7 +24,6 @@ class AreasDimensions:
     RESIZED_CHAR_IMAGE_WIDTH = 20
     RESIZED_CHAR_IMAGE_HEIGHT = 30
     MIN_CONTOUR_AREA = 100
-# end AreasDimensions
 
 class Dimensions:
     """Defines the dimensions"""
@@ -32,4 +31,3 @@ class Dimensions:
     GAUSSIAN_SMOOTH_FILTER_SIZE = (5, 5)
     ADAPTIVE_THRESH_BLOCK_SIZE = 19
     ADAPTIVE_THRESH_WEIGHT = 9
-# end Dimensions

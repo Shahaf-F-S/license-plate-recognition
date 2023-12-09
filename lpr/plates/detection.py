@@ -41,11 +41,8 @@ def find_image_plates(image: np.array) -> List[Plate]:
 
         if possible_plate.plate is not None:
             possible_plates.append(possible_plate)
-        # end if
-    # end for
 
     return possible_plates
-# end read_image_plates
 
 _P = TypeVar("_P", Iterable[Plate], Iterable[Plate])
 
@@ -57,7 +54,6 @@ def read_plates(plates: _P) -> _P:
     """
 
     return detect_plate_chars(plates)
-# end read_image_plates
 
 def read_image_plates(image: np.array) -> List[Plate]:
     """
@@ -67,7 +63,6 @@ def read_image_plates(image: np.array) -> List[Plate]:
     """
 
     return read_plates(find_image_plates(image))
-# end read_image_plates
 
 def find_possible_chars(image: np.array) -> List[PossibleChar]:
     """
@@ -89,11 +84,8 @@ def find_possible_chars(image: np.array) -> List[PossibleChar]:
 
         if check_possible_char(possible_char):
             possible_chars.append(possible_char)
-        # end if
-    # end for
 
     return possible_chars
-# end find_possible_chars
 
 # noinspection PyShadowingNames
 def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Plate:
@@ -135,7 +127,6 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Plate:
         total_char_heights = (
             total_char_heights + matching_char.height
         )
-    # end for
 
     average_char_height = total_char_heights / len(matching_chars)
     plate_height = int(average_char_height * 1.5)
@@ -181,4 +172,3 @@ def extract_plate(image: np.array, matching_chars: List[PossibleChar]) -> Plate:
         image=image, plate=img_cropped,
         location=location, thresh=thresh
     )
-# end extract_plate

@@ -38,10 +38,8 @@ def get_scale_percent(scaler: float, origin_width: int) -> float:
 
     elif origin_width > 1800:
         scaler += 50
-    # end if
 
     return scaler
-# end get_scale_percent
 
 def resize_image(
         image: np.array,
@@ -80,12 +78,10 @@ def resize_image(
         height = int(orig_width * get_scale_percent(0, orig_width) / 100)
 
         interpolation = cv2.INTER_AREA
-    # end if
 
     return cv2.resize(
         image, (width, height), interpolation=interpolation
     )
-# end resize_image
 
 def create_image_window(
         image: np.array,
@@ -110,23 +106,18 @@ def create_image_window(
 
     if title is None:
         title = "detection"
-    # end if
 
     if x is None:
         x = 650
-    # end if
 
     if y is None:
         y = 50
-    # end if
 
     if timeout is None:
         timeout = 0
-    # end if
 
     if isinstance(timeout, dt.timedelta):
         timeout = timeout.total_seconds()
-    # end if
 
     resized = resize_image(
         image=image, width=width, height=height
@@ -135,7 +126,6 @@ def create_image_window(
     cv2.imshow(title, resized)
     cv2.moveWindow(title, x, y)
     cv2.waitKey(timeout * 1000)
-# end create_image_window
 
 def write_plate_frame(
         image: np.array,
@@ -174,7 +164,6 @@ def write_plate_frame(
     warnings.resetwarnings()
 
     return image
-# end write_license_plate_result_on_image
 
 def write_plate_chars(
         image: np.array,
@@ -206,4 +195,3 @@ def write_plate_chars(
     )
 
     return image
-# end write_license_plate_chars_on_image
