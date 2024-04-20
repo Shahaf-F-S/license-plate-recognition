@@ -5,40 +5,59 @@
 > The program creates an artificial k nearest neighbour model that detects and reads licensee plate from a car image.
 
 
-first of all
+example
 ------------
 
-#### specifics:
+We can run a program to scan all images within a directory.
+For each image file, we will load it into an LPR object.
+using the object, we will detect all license plates from the image,
+and store them in a collection of Plate objects.
 
-- writen and owned by: Shahaf Frank-Shapir
-- all the rights are saved for: Shahaf Frank-Shapir
-- programming languages: python 3.9.12 (100%)
+We can then print and show each detected plate, and save them all.
+```python
+import os
+import pickle
 
-before we start
----------------
+from lpr import LPR, save_image
 
-#### description:
+SOURCE = "images"
+DESTINATION = "processed"
 
-- visit the docs to learn more about this project and how to develop with it.
+WIDTH = 700
 
-#### dependencies:
+for file_name in os.listdir(SOURCE):
+    name, extension = file_name.split(".")
 
-- opening:
-  For this is a complex program, which uses a lot of modules, there are required dependencies needed
-  in order to run the program. keep in mined the program was writen in python 3.9, so any python version lower
-  than 3.9 might not work properly.
+    lpr = LPR(source=os.path.join(SOURCE, file_name))
 
-- install app dependencies by writing the "-r" option to install the requirements
-  writen in a file, and write the following line in the project directory:
-````
-pip install -r requirements.txt
-````
+    lpr.read_license_plates(tesseract=False)
 
-run a test
------------
+    for lp in lpr.plates:
+        print(f"license plate ({lpr.source}): {lp.plate.chars}")
 
-#### run from windows command line (inside the project directory)
-- run with python by writing to the command line in the project directory:
-````
-python test.py
-````
+    lpr.show(width=WIDTH)
+
+    save_image(
+        image=lpr.plates.processed,
+        path=os.path.join(DESTINATION, name, f'detected.{extension}')
+    )
+
+    with open(os.path.join(DESTINATION, name, 'plates.pkl'), "wb") as file:
+        pickle.dump(lpr.plates, file)
+
+    lpr.wait_key()
+```
+
+The output will look like this:
+```
+license plate (images\1.jpg): 56ZFDL
+...
+...
+...
+license plate (images\7.jpg): 17TXT4
+license plate (images\8.jpg): 32TRK3
+license plate (images\9.jpg): 94FDTJ
+```
+
+The results will look like this:
+![plot](./detected/detected.jpg)
